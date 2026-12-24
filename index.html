@@ -1,718 +1,837 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudioGIF — Convertitore Video in GIF</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font Inter -->
+    <title>VINZGIF v2.1 — Convertitore Video in GIF</title>
+
+    <!-- Google Fonts: Instrument Serif (primario) & Titillium Web (secondario) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Libreria gif.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
 
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+                        sans: ['"Titillium Web"', 'system-ui', 'sans-serif'],
                     },
                     colors: {
-                        surface: {
-                            950: '#09090b',
-                            900: '#121215',
-                            850: '#18181c',
-                            800: '#202026',
-                            700: '#2d2d36',
-                        },
-                        accent: {
-                            500: '#8b5cf6',
-                            400: '#a78bfa',
-                            600: '#7c3aed',
-                        }
+                        ink: '#03070D',
+                        paper: '#060D17',
+                        cream: '#FFF9E2',
+                        muted: '#a3b0be',
+                        accent: '#E2610A',
+                        'accent-hover': '#f2711c',
                     }
                 }
             }
-        }
+        };
     </script>
 
+    <!-- gif.js per la codifica GIF reale lato client -->
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+
     <style>
-        body {
-            background-color: #09090b;
-            color: #f4f4f5;
-            font-family: 'Inter', sans-serif;
+        :root {
+            --bg-ink: #03070D;
+            --bg-paper: #060D17;
+            --cream: #FFF9E2;
+            --rule: rgba(255, 249, 226, 0.16);
+            --accent: #E2610A;
+        }
+
+        html, body {
+            background-color: var(--bg-ink);
+            color: var(--cream);
+            font-family: 'Titillium Web', system-ui, sans-serif;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Stile personalizzato per gli slider standard */
-        input[type="range"].custom-slider {
+        /* Linee sottili editoriali (hairline rules) */
+        .rule-t { border-top: 1px solid var(--rule); }
+        .rule-b { border-bottom: 1px solid var(--rule); }
+        .rule-l { border-left: 1px solid var(--rule); }
+        .rule-r { border-right: 1px solid var(--rule); }
+        .rule-all { border: 1px solid var(--rule); }
+
+        @media (min-width: 1024px) {
+            .lg-rule-l { border-left: 1px solid var(--rule); }
+            .lg-rule-t-0 { border-top: 0; }
+        }
+
+        /* Schede di navigazione editoriali */
+        .ed-tab {
+            position: relative;
+            color: #a3b0be;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+        .ed-tab:hover {
+            color: #FFF9E2;
+            background-color: rgba(255, 249, 226, 0.03);
+        }
+        .ed-tab.active {
+            color: #FFF9E2;
+            background-color: rgba(255, 249, 226, 0.04);
+        }
+        .ed-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #E2610A;
+        }
+
+        /* Slider personalizzati minimali */
+        input[type="range"].ed-slider {
             -webkit-appearance: none;
             appearance: none;
-            background: transparent;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 249, 226, 0.22);
+            outline: none;
+            border-radius: 0;
             cursor: pointer;
         }
-        input[type="range"].custom-slider::-webkit-slider-runnable-track {
-            height: 6px;
-            border-radius: 9999px;
-            background: #27272a;
-        }
-        input[type="range"].custom-slider::-webkit-slider-thumb {
+        input[type="range"].ed-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #a78bfa;
-            border: 2px solid #09090b;
-            margin-top: -6px;
-            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
-            transition: transform 0.15s ease, background-color 0.15s ease;
+            width: 12px;
+            height: 12px;
+            background: #E2610A;
+            border: 1px solid #FFF9E2;
+            border-radius: 0;
+            cursor: pointer;
+            transition: transform 0.1s ease;
         }
-        input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+        input[type="range"].ed-slider::-webkit-slider-thumb:hover {
             transform: scale(1.15);
-            background: #c4b5fd;
+        }
+        input[type="range"].ed-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #E2610A;
+            border: 1px solid #FFF9E2;
+            border-radius: 0;
+            cursor: pointer;
         }
 
-        /* Stile per lo slider a doppio cursore (Trim Inizio/Fine) */
-        .dual-range-container {
+        /* Switch loop quadrato editoriale */
+        .ed-toggle {
             position: relative;
-            height: 36px;
-            display: flex;
-            align-items: center;
-        }
-        .dual-range-track {
-            position: absolute;
-            width: 100%;
-            height: 8px;
-            border-radius: 9999px;
-            background: #27272a;
-            z-index: 1;
-        }
-        .dual-range-selected {
-            position: absolute;
-            height: 8px;
-            border-radius: 9999px;
-            background: linear-gradient(90deg, #7c3aed, #ec4899);
-            z-index: 2;
-        }
-        .dual-range-playhead {
-            position: absolute;
-            width: 2px;
+            width: 44px;
             height: 22px;
-            background: #f4f4f5;
-            border-radius: 2px;
-            z-index: 3;
-            pointer-events: none;
-            box-shadow: 0 0 6px rgba(255,255,255,0.8);
+            background: var(--bg-ink);
+            border: 1px solid var(--rule);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
         }
-        .dual-range-input {
+        .ed-toggle::after {
+            content: '';
             position: absolute;
-            width: 100%;
-            pointer-events: none;
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
-            z-index: 4;
-            margin: 0;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            background: #a3b0be;
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
-        .dual-range-input::-webkit-slider-thumb {
-            pointer-events: all;
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid #8b5cf6;
-            cursor: ew-resize;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
-            transition: transform 0.12s ease;
+        input:checked + .ed-toggle {
+            border-color: #E2610A;
+            background: rgba(226, 97, 10, 0.15);
         }
-        .dual-range-input#rangeEnd::-webkit-slider-thumb {
-            border-color: #ec4899;
-        }
-        .dual-range-input::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
-        }
-        .dual-range-input::-moz-range-thumb {
-            pointer-events: all;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffffff;
-            border: 3px solid #8b5cf6;
-            cursor: ew-resize;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+        input:checked + .ed-toggle::after {
+            transform: translateX(22px);
+            background: #E2610A;
         }
 
-        /* Animazione morbida per il drag&drop */
-        .dropzone-active {
-            border-color: #8b5cf6 !important;
-            background-color: rgba(139, 92, 246, 0.08) !important;
-            transform: scale(1.01);
+        /* Pulsanti modalità Cover Frame */
+        .cover-mode-btn {
+            border: 1px solid var(--rule);
+            background: var(--bg-ink);
+            color: #a3b0be;
+            transition: all 0.15s ease;
+        }
+        .cover-mode-btn:hover {
+            color: #FFF9E2;
+            border-color: rgba(255, 249, 226, 0.35);
+        }
+        .cover-mode-btn.active {
+            border-color: #E2610A;
+            background: rgba(226, 97, 10, 0.12);
+            color: #FFF9E2;
         }
 
-        /* Sfondo a scacchiera per anteprima GIF */
-        .checkerboard-bg {
-            background-image: 
-                linear-gradient(45deg, #1a1a1f 25%, transparent 25%), 
-                linear-gradient(-45deg, #1a1a1f 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #1a1a1f 75%), 
-                linear-gradient(-45deg, transparent 75%, #1a1a1f 75%);
-            background-size: 16px 16px;
-            background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
-            background-color: #121215;
+        /* Drag & drop attivo */
+        .drop-active {
+            border-color: #E2610A !important;
+            background-color: rgba(226, 97, 10, 0.06) !important;
         }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #03070D; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 249, 226, 0.2); }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-violet-500/30 selection:text-violet-200">
+<body class="min-h-screen flex flex-col selection:bg-accent/30 selection:text-cream">
 
-    <!-- Header / Barra superiore -->
-    <header class="border-b border-zinc-800/80 bg-surface-950/80 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <!-- Header Editoriale -->
+    <header class="rule-b bg-ink sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-600/20">
-                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
+                <img src="logo.svg" alt="VINZGIF" class="h-9 w-auto" onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');">
+                <div id="logoFallback" class="hidden font-serif text-3xl sm:text-4xl tracking-tight leading-none select-none">
+                    <span class="not-italic text-cream">VINZ</span><span class="italic text-accent">GIF</span>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold tracking-tight text-white leading-none">Studio<span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-400">GIF</span></h1>
-                    <p class="text-[11px] text-zinc-400 mt-0.5">Video in GIF, veloce e locale</p>
-                </div>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-muted border border-cream/20 px-2 py-0.5 leading-none">v2.1</span>
             </div>
 
-            <div class="flex items-center gap-2 text-xs text-zinc-400 bg-surface-900 border border-zinc-800 px-3 py-1.5 rounded-full">
-                <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span class="hidden sm:inline">Elaborazione 100% locale nel browser</span>
-                <span class="sm:hidden">100% Locale</span>
+            <div class="text-right">
+                <p class="text-[11px] uppercase tracking-[0.2em] text-muted">Strumento locale &amp; comandi</p>
+                <p class="text-[10px] uppercase tracking-[0.18em] text-cream/60 hidden sm:block mt-0.5">Elaborazione privata nel browser</p>
             </div>
         </div>
     </header>
 
+    <!-- Barra di navigazione a 4 schede con icone outline crema -->
+    <nav class="rule-b bg-paper" aria-label="Sorgenti video">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4">
+            <!-- 01 / FILE LOCALE -->
+            <button type="button" data-tab="local" class="ed-tab active flex items-center gap-3 px-4 sm:px-6 py-4 text-left rule-r rule-b md:border-b-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFF9E2" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <polygon points="10 12 15 15 10 18 10 12"/>
+                </svg>
+                <span class="text-[11px] uppercase tracking-[0.2em] font-semibold">01 / File Locale</span>
+            </button>
+
+            <!-- 02 / YOUTUBE -->
+            <button type="button" data-tab="youtube" class="ed-tab flex items-center gap-3 px-4 sm:px-6 py-4 text-left md:rule-r rule-b md:border-b-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFF9E2" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                    <rect x="2" y="5" width="20" height="14"/>
+                    <polygon points="10 9 16 12 10 15 10 9"/>
+                </svg>
+                <span class="text-[11px] uppercase tracking-[0.2em] font-semibold">02 / YouTube</span>
+            </button>
+
+            <!-- 03 / VIMEO -->
+            <button type="button" data-tab="vimeo" class="ed-tab flex items-center gap-3 px-4 sm:px-6 py-4 text-left rule-r">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFF9E2" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                    <path d="M3 8.5l4-2 2.2 6.5c.8 2.4 1.6 3.5 2.5 3.5 1.1 0 3.2-2.6 4.4-5.4.5-1.2.1-2-1.2-2-.9 0-1.6.3-2.2.6.8-2.9 2.6-4.4 5-4.3 2 .1 2.9 1.6 2.6 4.1-.4 3.5-4.8 10-8.6 10-2.5 0-4.2-2.2-5.4-5.8L3 8.5z"/>
+                </svg>
+                <span class="text-[11px] uppercase tracking-[0.2em] font-semibold">03 / Vimeo</span>
+            </button>
+
+            <!-- 04 / PINTEREST -->
+            <button type="button" data-tab="pinterest" class="ed-tab flex items-center gap-3 px-4 sm:px-6 py-4 text-left">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#FFF9E2" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                    <circle cx="12" cy="12" r="9.5"/>
+                    <path d="M9.5 19l1.8-6.5"/>
+                    <path d="M9.5 12.2c0-2.1 1.4-3.7 3.4-3.7 1.8 0 2.9 1.2 2.9 2.9 0 2-1 3.7-2.6 3.7-.9 0-1.5-.6-1.4-1.4l.4-1.7"/>
+                </svg>
+                <span class="text-[11px] uppercase tracking-[0.2em] font-semibold">04 / Pinterest</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- Contenuto principale -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
 
-        <!-- Banner notifiche (sostituisce alert) -->
-        <div id="toastBox" class="hidden fixed bottom-6 right-6 z-50 max-w-sm bg-surface-800 border border-zinc-700 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all duration-300">
-            <span id="toastIcon"></span>
-            <p id="toastMsg" class="text-sm font-medium"></p>
-        </div>
-
-        <!-- Selettore Schede (File Locale / Da Link YouTube) -->
-        <div class="flex justify-center mb-8">
-            <div class="inline-flex bg-surface-900 border border-zinc-800 p-1.5 rounded-2xl shadow-lg">
-                <button type="button" id="tabLocalBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/20">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
-                    File Locale
-                </button>
-                <button type="button" id="tabYoutubeBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all text-zinc-400 hover:text-white">
-                    <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                    Da Link YouTube
-                </button>
-            </div>
-        </div>
-
-        <!-- CONTENITORE 1: FILE LOCALE -->
-        <div id="localModeWrapper">
-        <!-- STATO 1: Area di caricamento video -->
-        <section id="uploadSection" class="max-w-2xl mx-auto mt-6 sm:mt-12">
-            <div class="text-center mb-8">
-                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
-                    Trasforma i tuoi video in <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400">GIF animate</span>
-                </h2>
-                <p class="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto">
-                    Taglia il momento esatto, scegli se farla andare in loop e regola qualità e peso del file. Nessun caricamento su server esterni.
+        <!-- =========================================================
+             TAB 1: FILE LOCALE (Conversione reale nel browser)
+             ========================================================= -->
+        <section id="panel-local" class="space-y-8">
+            <div class="rule-b pb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.24em] text-accent mb-1">Sezione 01</p>
+                    <h1 class="font-serif text-4xl sm:text-5xl text-cream leading-none">Convertitore da file locale</h1>
+                </div>
+                <p class="text-xs text-muted max-w-md leading-relaxed">
+                    Carica un video dal tuo dispositivo (MP4, WebM, MOV). Il taglio, la scelta del frame di cover e la codifica GIF avvengono interamente nel tuo browser.
                 </p>
             </div>
 
-            <div id="dropzone" class="relative group border-2 border-dashed border-zinc-700 hover:border-violet-500/70 bg-surface-900/70 rounded-3xl p-10 sm:p-14 text-center cursor-pointer transition-all duration-200">
+            <!-- Area Upload iniziale -->
+            <div id="dropZone" class="rule-all bg-paper p-10 sm:p-16 text-center cursor-pointer transition-colors hover:bg-cream/[0.02]">
                 <input type="file" id="fileInput" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden">
-                
-                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-surface-800 border border-zinc-700 group-hover:border-violet-500/50 flex items-center justify-center transition-colors">
-                    <svg class="w-8 h-8 text-violet-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                    </svg>
-                </div>
-
-                <h3 class="text-lg font-semibold text-white mb-1">Trascina qui il tuo video</h3>
-                <p class="text-sm text-zinc-400 mb-6">Supporta MP4, WebM, MOV (elaborato sul tuo dispositivo)</p>
-
-                <button type="button" id="selectFileBtn" class="inline-flex items-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-violet-600/25 transition-all active:scale-95">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
-                    Seleziona un file video
-                </button>
-            </div>
-        </section>
-
-        <!-- STATO 2: Area di editing e conversione -->
-        <section id="editorSection" class="hidden space-y-6">
-            <!-- Barra info file caricato -->
-            <div class="flex flex-wrap items-center justify-between gap-4 bg-surface-900 border border-zinc-800 rounded-2xl px-4 py-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p id="videoFileName" class="text-sm font-semibold text-white truncate">video.mp4</p>
-                        <p id="videoMetaInfo" class="text-xs text-zinc-400">Risoluzione • Durata • Peso</p>
-                    </div>
-                </div>
-                <button id="changeVideoBtn" class="text-xs font-medium text-zinc-300 hover:text-white bg-surface-800 hover:bg-surface-700 border border-zinc-700 px-3.5 py-2 rounded-xl transition-colors">
-                    Cambia video
+                <svg class="w-10 h-10 mx-auto mb-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="#FFF9E2" stroke-width="1.2">
+                    <path d="M21 15v4H3v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="font-serif text-2xl sm:text-3xl text-cream mb-2">Trascina qui il tuo video</p>
+                <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-6">oppure selezionalo dal computer (MP4, WebM, MOV)</p>
+                <button type="button" id="browseBtn" class="bg-accent hover:bg-accent-hover text-cream text-[11px] uppercase tracking-[0.22em] font-semibold px-6 py-3 rounded-none transition-colors">
+                    Seleziona file video
                 </button>
             </div>
 
-            <!-- Grid principale: Player a sinistra, Impostazioni a destra -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- Colonna Sinistra: Player e Timeline -->
-                <div class="lg:col-span-7 space-y-5">
-                    <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-xl">
-                        <!-- Player video -->
-                        <div class="relative rounded-2xl overflow-hidden bg-black aspect-video flex items-center justify-center mb-5">
-                            <video id="videoPlayer" class="w-full h-full object-contain" controls playsinline></video>
+            <!-- Workspace Editor (visibile dopo il caricamento) -->
+            <div id="localWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 rule-all bg-paper">
+                <!-- Colonna Sinistra: Video + Timeline + Frame di Cover (8 col) -->
+                <div class="lg:col-span-8 p-5 sm:p-7 space-y-6">
+                    <!-- Barra nome file -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 rule-b pb-3">
+                        <div class="min-w-0">
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-muted">File caricato</p>
+                            <p id="videoFileName" class="text-sm text-cream font-semibold truncate">video.mp4</p>
+                        </div>
+                        <button type="button" id="changeFileBtn" class="rule-all bg-ink hover:border-accent hover:text-accent text-muted text-[10px] uppercase tracking-[0.18em] px-3.5 py-2 transition-colors shrink-0">
+                            Cambia file
+                        </button>
+                    </div>
+
+                    <!-- Player Video -->
+                    <div class="bg-black rule-all overflow-hidden aspect-video flex items-center justify-center">
+                        <video id="videoPlayer" controls playsinline class="w-full h-full object-contain"></video>
+                    </div>
+
+                    <!-- Controlli di Taglio (Inizio / Fine) -->
+                    <div class="rule-all bg-ink p-5 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 rule-b pb-3">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-cream font-semibold">Intervallo di taglio</span>
+                            <span id="clipDurationBadge" class="text-[11px] uppercase tracking-[0.18em] text-accent font-semibold">Durata: 0.0s</span>
                         </div>
 
-                        <!-- Controlli di taglio (Trim) -->
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-semibold text-zinc-200 flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z" />
-                                    </svg>
-                                    Ritaglio temporale
-                                </span>
-                                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/20">
-                                    Durata selezionata: <strong id="clipDurationLabel">0.0s</strong>
-                                </span>
-                            </div>
-
-                            <!-- Slider a doppio cursore -->
-                            <div class="dual-range-container px-1">
-                                <div class="dual-range-track"></div>
-                                <div id="rangeSelected" class="dual-range-selected"></div>
-                                <div id="rangePlayhead" class="dual-range-playhead" style="left: 0%;"></div>
-                                <input type="range" id="rangeStart" class="dual-range-input" min="0" max="10" step="0.1" value="0">
-                                <input type="range" id="rangeEnd" class="dual-range-input" min="0" max="10" step="0.1" value="5">
-                            </div>
-
-                            <!-- Campi numerici e pulsanti rapidi -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
-                                    <div>
-                                        <label for="inputStart" class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">Inizio (sec)</label>
-                                        <input type="number" id="inputStart" step="0.1" min="0" value="0.0" class="w-20 bg-surface-850 border border-zinc-700 rounded-lg px-2 py-1 text-sm font-mono text-white focus:outline-none focus:border-violet-500">
-                                    </div>
-                                    <button id="setStartHereBtn" type="button" class="text-xs font-medium bg-surface-800 hover:bg-violet-600/20 hover:text-violet-300 border border-zinc-700 hover:border-violet-500/40 text-zinc-300 px-3 py-2 rounded-lg transition-colors">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Inizio -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="inputStart" class="text-[10px] uppercase tracking-[0.2em] text-muted">Inizio (secondi)</label>
+                                    <button type="button" id="setStartHereBtn" class="text-[10px] uppercase tracking-[0.16em] text-accent hover:text-accent-hover underline underline-offset-4">
                                         Imposta inizio qui
                                     </button>
                                 </div>
+                                <input type="range" id="rangeStart" min="0" max="10" step="0.1" value="0" class="ed-slider">
+                                <input type="number" id="inputStart" min="0" step="0.1" value="0" class="w-full bg-paper rule-all px-3 py-2 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                            </div>
 
-                                <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
-                                    <div>
-                                        <label for="inputEnd" class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">Fine (sec)</label>
-                                        <input type="number" id="inputEnd" step="0.1" min="0.1" value="5.0" class="w-20 bg-surface-850 border border-zinc-700 rounded-lg px-2 py-1 text-sm font-mono text-white focus:outline-none focus:border-pink-500">
-                                    </div>
-                                    <button id="setEndHereBtn" type="button" class="text-xs font-medium bg-surface-800 hover:bg-pink-600/20 hover:text-pink-300 border border-zinc-700 hover:border-pink-500/40 text-zinc-300 px-3 py-2 rounded-lg transition-colors">
+                            <!-- Fine -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="inputEnd" class="text-[10px] uppercase tracking-[0.2em] text-muted">Fine (secondi)</label>
+                                    <button type="button" id="setEndHereBtn" class="text-[10px] uppercase tracking-[0.16em] text-accent hover:text-accent-hover underline underline-offset-4">
                                         Imposta fine qui
                                     </button>
                                 </div>
-                            </div>
-
-                            <!-- Pulsante anteprima intervallo -->
-                            <button id="previewSelectionBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-sm font-medium text-zinc-200 flex items-center justify-center gap-2 transition-colors">
-                                <svg class="w-4 h-4 text-violet-400" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
-                                </svg>
-                                Riproduci anteprima dell'intervallo selezionato
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Sezione Risultato (mostrata dopo la generazione) -->
-                    <div id="resultSection" class="hidden bg-surface-900 border border-violet-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl shadow-violet-950/30">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                La tua GIF è pronta!
-                            </h3>
-                            <span id="finalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                Generata
-                            </span>
-                        </div>
-
-                        <div class="checkerboard-bg rounded-2xl border border-zinc-800 overflow-hidden flex items-center justify-center p-2 mb-5 max-h-[420px]">
-                            <img id="gifResultImg" src="" alt="Anteprima GIF generata" class="max-h-[390px] w-auto rounded-lg object-contain">
-                        </div>
-
-                        <!-- Statistiche finali -->
-                        <div class="grid grid-cols-3 gap-3 mb-5 text-center">
-                            <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3">
-                                <p class="text-[11px] text-zinc-500 uppercase font-semibold">Peso file</p>
-                                <p id="finalSize" class="text-base font-bold text-white mt-0.5">-- MB</p>
-                            </div>
-                            <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3">
-                                <p class="text-[11px] text-zinc-500 uppercase font-semibold">Dimensioni</p>
-                                <p id="finalDimensions" class="text-base font-bold text-white mt-0.5">-- × --</p>
-                            </div>
-                            <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3">
-                                <p class="text-[11px] text-zinc-500 uppercase font-semibold">Durata</p>
-                                <p id="finalDuration" class="text-base font-bold text-white mt-0.5">-- s</p>
+                                <input type="range" id="rangeEnd" min="0" max="10" step="0.1" value="5" class="ed-slider">
+                                <input type="number" id="inputEnd" min="0.1" step="0.1" value="5" class="w-full bg-paper rule-all px-3 py-2 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
                             </div>
                         </div>
 
-                        <a id="downloadGifBtn" download="video-convertito.gif" href="#" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-600/20 transition-all active:scale-[0.98]">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
-                            Scarica GIF
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Colonna Destra: Pannello Impostazioni -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
-                        <h3 class="text-base font-bold text-white flex items-center gap-2 pb-3 border-b border-zinc-800">
-                            <svg class="w-5 h-5 text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                            </svg>
-                            Impostazioni GIF
-                        </h3>
-
-                        <!-- Opzione Loop -->
-                        <div class="flex items-center justify-between gap-4 bg-surface-950 border border-zinc-800 rounded-2xl p-4">
-                            <div>
-                                <p class="text-sm font-semibold text-white">Riproduzione in loop</p>
-                                <p id="loopDesc" class="text-xs text-zinc-400 mt-0.5">Si ripete all'infinito</p>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="loopToggle" class="sr-only peer" checked>
-                                <div class="w-12 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
-                            </label>
-                        </div>
-
-                        <!-- Qualità GIF (1% - 100%) -->
-                        <div class="space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <label for="qualitySlider" class="text-sm font-semibold text-zinc-200">Qualità e colori</label>
-                                <span id="qualityValue" class="text-sm font-bold text-violet-400 font-mono">70%</span>
-                            </div>
-                            <input type="range" id="qualitySlider" min="1" max="100" value="70" class="custom-slider w-full">
-                            <div class="flex justify-between text-[11px] text-zinc-500">
-                                <span>File più leggero</span>
-                                <span>Massima fedeltà</span>
-                            </div>
-                        </div>
-
-                        <!-- Risoluzione / Larghezza -->
-                        <div class="space-y-2">
-                            <label for="resolutionSelect" class="text-sm font-semibold text-zinc-200 block">Larghezza massima</label>
-                            <select id="resolutionSelect" class="w-full bg-surface-950 border border-zinc-700 hover:border-zinc-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors cursor-pointer">
-                                <option value="320">320 px (Leggera / Chat)</option>
-                                <option value="480" selected>480 px (Consigliata / Bilanciata)</option>
-                                <option value="640">640 px (Alta qualità)</option>
-                                <option value="800">800 px (Molto definita)</option>
-                                <option value="original">Originale del video</option>
-                            </select>
-                        </div>
-
-                        <!-- FPS (Fotogrammi al secondo) -->
-                        <div class="space-y-2">
-                            <label for="fpsSelect" class="text-sm font-semibold text-zinc-200 block">Fluidità (FPS)</label>
-                            <select id="fpsSelect" class="w-full bg-surface-950 border border-zinc-700 hover:border-zinc-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors cursor-pointer">
-                                <option value="5">5 FPS (Effetto scattoso, peso minimo)</option>
-                                <option value="10" selected>10 FPS (Standard GIF, consigliato)</option>
-                                <option value="12">12 FPS (Buona fluidità)</option>
-                                <option value="15">15 FPS (Molto fluida)</option>
-                                <option value="20">20 FPS (Ultra fluida, file grande)</option>
-                                <option value="24">24 FPS (Cinematografica, file molto grande)</option>
-                            </select>
-                        </div>
-
-                        <!-- Stima peso file -->
-                        <div class="bg-gradient-to-br from-violet-950/40 to-fuchsia-950/30 border border-violet-500/20 rounded-2xl p-4 flex items-center justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-violet-300">Peso indicativo stimato</p>
-                                <p id="estimatedFrames" class="text-[11px] text-zinc-400 mt-0.5">~50 fotogrammi totali</p>
-                            </div>
-                            <p id="estimatedSize" class="text-xl font-extrabold text-white tracking-tight">~1.4 MB</p>
-                        </div>
-
-                        <!-- Pulsante Genera GIF -->
-                        <button id="generateBtn" type="button" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 hover:from-violet-500 hover:via-fuchsia-500 hover:to-pink-500 text-white font-bold text-base shadow-xl shadow-violet-600/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                            Genera GIF animata
+                        <button type="button" id="previewSelectionBtn" class="w-full rule-all bg-transparent hover:bg-cream/5 text-cream text-[11px] uppercase tracking-[0.2em] py-3 transition-colors">
+                            &#9654; Riproduci anteprima intervallo
                         </button>
-
-                        <!-- Barra di avanzamento -->
-                        <div id="progressContainer" class="hidden space-y-2 pt-1">
-                            <div class="flex justify-between text-xs font-medium">
-                                <span id="progressStatus" class="text-zinc-300">Estrazione fotogrammi...</span>
-                                <span id="progressPercent" class="text-violet-400 font-mono">0%</span>
-                            </div>
-                            <div class="w-full h-2.5 bg-surface-950 rounded-full overflow-hidden border border-zinc-800">
-                                <div id="progressBar" class="h-full bg-gradient-to-r from-violet-500 to-pink-500 rounded-full transition-all duration-150" style="width: 0%;"></div>
-                            </div>
-                        </div>
-
                     </div>
 
-                    <!-- Nota sulla privacy -->
-                    <p class="text-xs text-center text-zinc-500 px-2 leading-relaxed">
-                        Tutti i fotogrammi vengono elaborati localmente nel tuo browser tramite JavaScript. Nessun video lascia il tuo dispositivo.
-                    </p>
-                </div>
-
-            </div>
-        </section>
-        </div>
-
-        <!-- CONTENITORE 2: DA LINK YOUTUBE -->
-        <div id="youtubeModeWrapper" class="hidden space-y-6">
-            <!-- Barra inserimento URL -->
-            <div class="max-w-3xl mx-auto bg-surface-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl">
-                <label for="ytUrlInput" class="block text-sm font-semibold text-zinc-200 mb-2">Incolla il link del video YouTube</label>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                            </svg>
-                        </div>
-                        <input type="url" id="ytUrlInput" placeholder="https://www.youtube.com/watch?v=... oppure youtu.be/..." class="w-full bg-surface-950 border border-zinc-700 focus:border-violet-500 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors">
-                    </div>
-                    <button type="button" id="ytLoadBtn" class="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-violet-600/20 transition-all active:scale-95 shrink-0">
-                        Carica
-                    </button>
-                </div>
-                <p class="text-xs text-zinc-500 mt-2.5">Supporta URL standard (<span class="font-mono text-zinc-400">youtube.com/watch?v=...</span>), brevi (<span class="font-mono text-zinc-400">youtu.be/...</span>) e Shorts (<span class="font-mono text-zinc-400">youtube.com/shorts/...</span>).</p>
-            </div>
-
-            <!-- Editor YouTube (Player + Controlli + Comando) -->
-            <div id="ytEditorSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Colonna Sinistra: Player Embed & Avviso CORS -->
-                <div class="lg:col-span-7 space-y-5">
-                    <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
-                        <div class="relative rounded-2xl overflow-hidden bg-black aspect-video flex items-center justify-center border border-zinc-800">
-                            <div id="ytPlaceholder" class="text-center p-6">
-                                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-                                    <svg class="w-7 h-7 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z"/>
-                                    </svg>
-                                </div>
-                                <p class="text-sm font-semibold text-zinc-300">Nessun video caricato</p>
-                                <p class="text-xs text-zinc-500 mt-1">Incolla un link YouTube qui sopra e premi "Carica" per vedere l'anteprima.</p>
-                            </div>
-                            <iframe id="ytIframe" class="hidden w-full h-full" src="" title="Anteprima YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-
-                        <!-- Avviso CORS -->
-                        <div class="flex items-start gap-3 bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 text-xs text-amber-200/90 leading-relaxed">
-                            <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                            <p><strong class="text-amber-300">Nota tecnica:</strong> Per motivi di sicurezza e restrizioni CORS di YouTube, il browser non può leggere i singoli fotogrammi direttamente dall'embed. Configura qui sotto i parametri desiderati, guarda l'anteprima dell'intervallo e copia il comando pronto per <strong>yt-dlp + ffmpeg</strong> da eseguire sul tuo PC.</p>
-                        </div>
-
-                        <!-- Controlli di taglio YouTube -->
-                        <div class="space-y-3 pt-1">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-semibold text-zinc-200">Intervallo desiderato</span>
-                                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/20">
-                                    Durata: <strong id="ytDurationLabel">5.0s</strong>
-                                </span>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3">
-                                    <label for="ytStartInput" class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">Inizio (secondi)</label>
-                                    <input type="number" id="ytStartInput" min="0" step="1" value="0" class="w-full bg-surface-850 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-mono text-white focus:outline-none focus:border-violet-500">
-                                </div>
-                                <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3">
-                                    <label for="ytEndInput" class="block text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">Fine (secondi)</label>
-                                    <input type="number" id="ytEndInput" min="1" step="1" value="5" class="w-full bg-surface-850 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm font-mono text-white focus:outline-none focus:border-pink-500">
-                                </div>
-                            </div>
-
-                            <button type="button" id="ytPreviewBtn" class="w-full py-2.5 px-4 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-sm font-medium text-zinc-200 flex items-center justify-center gap-2 transition-colors">
-                                <svg class="w-4 h-4 text-red-400" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
-                                </svg>
-                                Apri anteprima intervallo nel player
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Box Comando Generato -->
-                    <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-5 shadow-xl space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                Comando yt-dlp + ffmpeg pronto
-                            </h3>
-                            <button type="button" id="ytCopyCmdBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white px-3.5 py-1.5 rounded-lg transition-all active:scale-95">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                </svg>
-                                <span id="ytCopyBtnText">Copia comando</span>
-                            </button>
-                        </div>
-                        <pre id="ytCommandOutput" class="bg-surface-950 border border-zinc-800 rounded-2xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
-                    </div>
-                </div>
-
-                <!-- Colonna Destra: Impostazioni YouTube -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="bg-surface-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
-                        <h3 class="text-base font-bold text-white flex items-center gap-2 pb-3 border-b border-zinc-800">
-                            <svg class="w-5 h-5 text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                            </svg>
-                            Impostazioni GIF (YouTube)
-                        </h3>
-
-                        <!-- Opzione Loop -->
-                        <div class="flex items-center justify-between gap-4 bg-surface-950 border border-zinc-800 rounded-2xl p-4">
+                    <!-- Frame di Cover (Frame 0) -->
+                    <div class="rule-all bg-ink p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 rule-b pb-3">
                             <div>
-                                <p class="text-sm font-semibold text-white">Riproduzione in loop</p>
-                                <p id="ytLoopDesc" class="text-xs text-zinc-400 mt-0.5">Si ripete all'infinito (-loop 0)</p>
+                                <span class="text-[11px] uppercase tracking-[0.2em] text-cream font-semibold">Frame di cover (Frame 0)</span>
+                                <p class="text-xs text-muted mt-0.5">Scegli il fotogramma statico iniziale per anteprime, deck e portfolio.</p>
                             </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="ytLoopToggle" class="sr-only peer" checked>
-                                <div class="w-12 h-6 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600"></div>
+                            <button type="button" id="captureCoverBtn" class="bg-paper hover:bg-accent rule-all hover:border-accent text-cream text-[10px] uppercase tracking-[0.18em] font-semibold px-4 py-2 rounded-none transition-colors shrink-0">
+                                Usa frame corrente come cover
+                            </button>
+                        </div>
+
+                        <!-- Stato vuoto -->
+                        <div id="coverEmptyState" class="text-xs text-muted py-1">
+                            Nessun frame di cover impostato. Metti in pausa il video sul fotogramma desiderato e premi il pulsante qui sopra.
+                        </div>
+
+                        <!-- Stato attivo con anteprima e controlli -->
+                        <div id="coverActiveState" class="hidden space-y-5">
+                            <div class="flex flex-col sm:flex-row gap-5 items-start">
+                                <div class="w-full sm:w-44 aspect-video bg-black rule-all overflow-hidden shrink-0">
+                                    <img id="coverThumbImg" src="" alt="Anteprima cover" class="w-full h-full object-contain">
+                                </div>
+                                <div class="flex-1 w-full space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="text-[11px] uppercase tracking-[0.18em] text-cream">
+                                            Timecode: <strong id="coverTimeLabel" class="text-accent font-semibold">0.0s</strong>
+                                        </p>
+                                        <div class="flex items-center gap-2">
+                                            <a id="exportCoverPngBtn" href="#" download="vinzgif_cover.png" class="bg-cream hover:bg-white text-ink text-[10px] uppercase tracking-[0.16em] font-bold px-3.5 py-1.5 rounded-none transition-colors">
+                                                Esporta cover PNG
+                                            </a>
+                                            <button type="button" id="removeCoverBtn" class="rule-all bg-paper hover:border-accent hover:text-accent text-muted text-[10px] uppercase tracking-[0.16em] px-3 py-1.5 rounded-none transition-colors">
+                                                Rimuovi
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modalità di applicazione -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                                        <button type="button" data-cover-mode="preroll" class="cover-mode-btn active p-3 text-left">
+                                            <span class="block text-[10px] uppercase tracking-[0.18em] font-semibold">Pre-roll (Frame di apertura)</span>
+                                            <span class="block text-[11px] opacity-80 mt-0.5">Inserisce la cover come Frame 0 prima del clip.</span>
+                                        </button>
+                                        <button type="button" data-cover-mode="offset" class="cover-mode-btn p-3 text-left">
+                                            <span class="block text-[10px] uppercase tracking-[0.18em] font-semibold">Riordino circolare (Start offset)</span>
+                                            <span class="block text-[11px] opacity-80 mt-0.5">Avvia il loop esattamente da questo frame.</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Durata Pre-roll -->
+                                    <div id="coverDurationRow" class="pt-1 space-y-2">
+                                        <div class="flex items-baseline justify-between">
+                                            <label for="coverDurationSlider" class="text-[10px] uppercase tracking-[0.18em] text-muted">Durata frame di apertura</label>
+                                            <span id="coverDurationValue" class="font-serif text-xl text-accent">0.5s</span>
+                                        </div>
+                                        <input type="range" id="coverDurationSlider" min="0.1" max="2.0" step="0.1" value="0.5" class="ed-slider">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra di avanzamento -->
+                    <div id="progressContainer" class="hidden rule-all bg-ink p-5 space-y-3">
+                        <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.18em]">
+                            <span id="progressStatus" class="text-cream">Preparazione...</span>
+                            <span id="progressPercent" class="text-accent font-semibold">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-paper overflow-hidden">
+                            <div id="progressBar" class="h-full bg-accent transition-all duration-150" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Risultato Finale GIF -->
+                    <div id="resultSection" class="hidden rule-all bg-ink p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 rule-b pb-3">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.22em] text-accent">Esportazione completata</p>
+                                <h2 class="font-serif text-3xl text-cream">La tua GIF è pronta</h2>
+                            </div>
+                            <a id="downloadGifBtn" href="#" download="vinzgif_output.gif" class="bg-accent hover:bg-accent-hover text-cream text-[11px] uppercase tracking-[0.2em] font-semibold px-5 py-3 rounded-none transition-colors">
+                                Scarica GIF
+                            </a>
+                        </div>
+
+                        <div class="bg-black rule-all p-2 flex items-center justify-center">
+                            <img id="resultGifImg" src="" alt="Anteprima GIF generata" class="max-h-96 w-auto mx-auto">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1 text-center">
+                            <div class="rule-all bg-paper p-3">
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Peso reale</p>
+                                <p id="resultSizeLabel" class="font-serif text-2xl text-cream mt-0.5">-</p>
+                            </div>
+                            <div class="rule-all bg-paper p-3">
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Dimensioni</p>
+                                <p id="resultDimLabel" class="font-serif text-2xl text-cream mt-0.5">-</p>
+                            </div>
+                            <div class="rule-all bg-paper p-3 col-span-2 sm:col-span-1">
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Modalità loop</p>
+                                <p id="resultLoopLabel" class="font-serif text-2xl text-cream mt-0.5">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Impostazioni e Stima (4 col) -->
+                <aside class="lg:col-span-4 rule-t lg-rule-t-0 lg-rule-l p-5 sm:p-7 flex flex-col justify-between gap-6">
+                    <div class="space-y-6">
+                        <div class="rule-b pb-3">
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-accent">Parametri</p>
+                            <h2 class="font-serif text-3xl text-cream">Impostazioni GIF</h2>
+                        </div>
+
+                        <!-- Loop -->
+                        <div class="flex items-center justify-between gap-4 rule-b pb-5">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Riproduzione in loop</p>
+                                <p id="loopDesc" class="text-xs text-muted mt-0.5">Ripetizione infinita (loop: 0)</p>
+                            </div>
+                            <label class="inline-flex items-center shrink-0">
+                                <input type="checkbox" id="loopToggle" checked class="sr-only">
+                                <span class="ed-toggle"></span>
                             </label>
                         </div>
 
                         <!-- Qualità -->
                         <div class="space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <label for="ytQualitySlider" class="text-sm font-semibold text-zinc-200">Qualità e colori</label>
-                                <span id="ytQualityValue" class="text-sm font-bold text-violet-400 font-mono">70%</span>
+                            <div class="flex items-baseline justify-between">
+                                <label for="qualitySlider" class="text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Qualità &amp; colori</label>
+                                <span id="qualityValue" class="font-serif text-2xl text-accent">75%</span>
                             </div>
-                            <input type="range" id="ytQualitySlider" min="1" max="100" value="70" class="custom-slider w-full">
-                            <div class="flex justify-between text-[11px] text-zinc-500">
-                                <span>File più leggero</span>
-                                <span>Massima fedeltà</span>
+                            <input type="range" id="qualitySlider" min="1" max="100" value="75" class="ed-slider">
+                            <div class="flex justify-between text-[10px] uppercase tracking-[0.15em] text-muted">
+                                <span>File leggero</span>
+                                <span>Alta fedeltà</span>
                             </div>
                         </div>
 
-                        <!-- Larghezza -->
+                        <!-- Larghezza massima -->
                         <div class="space-y-2">
-                            <label for="ytResolutionSelect" class="text-sm font-semibold text-zinc-200 block">Larghezza massima</label>
-                            <select id="ytResolutionSelect" class="w-full bg-surface-950 border border-zinc-700 hover:border-zinc-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors cursor-pointer">
-                                <option value="320">320 px (Leggera / Chat)</option>
+                            <label for="widthSelect" class="block text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Larghezza massima</label>
+                            <select id="widthSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                                <option value="320">320 px (Leggera / Mobile)</option>
                                 <option value="480" selected>480 px (Consigliata / Bilanciata)</option>
-                                <option value="640">640 px (Alta qualità)</option>
-                                <option value="800">800 px (Molto definita)</option>
-                                <option value="original">Originale del video</option>
+                                <option value="640">640 px (Alta / Portfolio)</option>
+                                <option value="720">720 px (HD / Pesante)</option>
+                                <option value="0">Originale (Massima risoluzione)</option>
                             </select>
                         </div>
 
                         <!-- FPS -->
                         <div class="space-y-2">
-                            <label for="ytFpsSelect" class="text-sm font-semibold text-zinc-200 block">Fluidità (FPS)</label>
-                            <select id="ytFpsSelect" class="w-full bg-surface-950 border border-zinc-700 hover:border-zinc-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-colors cursor-pointer">
-                                <option value="5">5 FPS (Effetto scattoso, peso minimo)</option>
-                                <option value="10" selected>10 FPS (Standard GIF, consigliato)</option>
-                                <option value="12">12 FPS (Buona fluidità)</option>
-                                <option value="15">15 FPS (Molto fluida)</option>
-                                <option value="20">20 FPS (Ultra fluida, file grande)</option>
-                                <option value="24">24 FPS (Cinematografica, file molto grande)</option>
+                            <label for="fpsSelect" class="block text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Fluidità (FPS)</label>
+                            <select id="fpsSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                                <option value="5">5 FPS (Molto leggera)</option>
+                                <option value="10" selected>10 FPS (Standard GIF)</option>
+                                <option value="12">12 FPS (Cinematografica)</option>
+                                <option value="15">15 FPS (Fluida)</option>
+                                <option value="20">20 FPS (Molto fluida)</option>
+                                <option value="24">24 FPS (Massima / Pesante)</option>
                             </select>
                         </div>
 
-                        <!-- Stima peso file -->
-                        <div class="bg-gradient-to-br from-violet-950/40 to-fuchsia-950/30 border border-violet-500/20 rounded-2xl p-4 flex items-center justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-violet-300">Peso indicativo stimato</p>
-                                <p id="ytEstimatedFrames" class="text-[11px] text-zinc-400 mt-0.5">~50 fotogrammi (480×270 px)</p>
-                            </div>
-                            <p id="ytEstimatedSize" class="text-xl font-extrabold text-white tracking-tight">~1.4 MB</p>
+                        <!-- Stima peso -->
+                        <div class="rule-all bg-ink p-4 space-y-1">
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-muted">Stima indicativa del file</p>
+                            <p id="estimatedSize" class="font-serif text-4xl text-cream leading-none">~0 KB</p>
+                            <p id="estimatedFrames" class="text-[11px] text-muted pt-1">0 fotogrammi</p>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
 
+                    <button type="button" id="generateGifBtn" class="w-full bg-accent hover:bg-accent-hover text-cream text-[12px] uppercase tracking-[0.22em] font-semibold py-4 rounded-none transition-colors">
+                        Genera GIF
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2, 3, 4: YOUTUBE, VIMEO, PINTEREST (Comandi & Embed)
+             ========================================================= -->
+        <section id="panel-external" class="hidden space-y-8">
+            <div class="rule-b pb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p id="extSectionLabel" class="text-[10px] uppercase tracking-[0.24em] text-accent mb-1">Sezione 02</p>
+                    <h1 id="extTitle" class="font-serif text-4xl sm:text-5xl text-cream leading-none">Importa da YouTube</h1>
+                </div>
+                <p id="extSubtitle" class="text-xs text-muted max-w-md leading-relaxed">
+                    Incolla il link, visualizza l'anteprima e genera i comandi pronti per scaricare il clip MP4 tagliato o esportare direttamente la GIF.
+                </p>
+            </div>
+
+            <!-- Barra inserimento URL -->
+            <div class="rule-all bg-paper p-5 sm:p-6">
+                <label for="extUrlInput" class="block text-[10px] uppercase tracking-[0.2em] text-muted mb-2.5">Incolla il link del video</label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="url" id="extUrlInput" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 bg-ink rule-all px-4 py-3 text-sm text-cream placeholder-muted/50 focus:outline-none focus:border-accent rounded-none">
+                    <button type="button" id="extLoadBtn" class="bg-accent hover:bg-accent-hover text-cream text-[11px] uppercase tracking-[0.22em] font-semibold px-7 py-3 rounded-none transition-colors shrink-0">
+                        Carica
+                    </button>
+                </div>
+                <p id="extUrlHint" class="text-[11px] text-muted mt-2.5">Supporta URL standard, youtu.be, Shorts e link embed.</p>
+            </div>
+
+            <!-- Workspace Esterno -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 rule-all bg-paper">
+                <!-- Colonna Sinistra: Embed + Nota CORS + Comandi (8 col) -->
+                <div class="lg:col-span-8 p-5 sm:p-7 space-y-6">
+                    <!-- Area Embed -->
+                    <div id="extEmbedContainer" class="bg-black rule-all aspect-video flex items-center justify-center overflow-hidden">
+                        <div class="text-center px-6">
+                            <p class="font-serif text-2xl text-cream/80">Anteprima video</p>
+                            <p class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Incolla un link qui sopra e premi Carica</p>
+                        </div>
+                    </div>
+
+                    <!-- Nota tecnica CORS compatta -->
+                    <div class="rule-all bg-ink px-4 py-3 flex items-start gap-3">
+                        <span class="text-accent text-xs font-bold uppercase tracking-wider shrink-0 mt-0.5">CORS</span>
+                        <p class="text-xs text-muted leading-relaxed">
+                            Per motivi di sicurezza, il browser non può leggere i singoli fotogrammi dagli embed esterni. Usa i due comandi qui sotto sul tuo PC (con <code class="text-cream">yt-dlp</code> e <code class="text-cream">ffmpeg</code>) oppure scarica il video e caricalo nella scheda <strong class="text-cream">01 / File Locale</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Comando 1: Scarica video tagliato (MP4) -->
+                    <div class="rule-all bg-ink p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 rule-b pb-2.5">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-cream font-semibold">01. Scarica video tagliato (MP4)</span>
+                            <button type="button" data-copy-target="cmdMp4" class="copy-cmd-btn rule-all bg-paper hover:bg-accent hover:border-accent text-cream text-[10px] uppercase tracking-[0.18em] px-3.5 py-1.5 transition-colors">
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmdMp4" class="text-xs text-cream/90 bg-paper rule-all p-3.5 overflow-x-auto whitespace-pre-wrap break-all font-mono leading-relaxed"></pre>
+                    </div>
+
+                    <!-- Comando 2: Esporta direttamente in GIF -->
+                    <div class="rule-all bg-ink p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 rule-b pb-2.5">
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-cream font-semibold">02. Esporta direttamente in GIF</span>
+                            <button type="button" data-copy-target="cmdGif" class="copy-cmd-btn rule-all bg-paper hover:bg-accent hover:border-accent text-cream text-[10px] uppercase tracking-[0.18em] px-3.5 py-1.5 transition-colors">
+                                Copia
+                            </button>
+                        </div>
+                        <pre id="cmdGif" class="text-xs text-cream/90 bg-paper rule-all p-3.5 overflow-x-auto whitespace-pre-wrap break-all font-mono leading-relaxed"></pre>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra: Parametri & Stima (4 col) -->
+                <aside class="lg:col-span-4 rule-t lg-rule-t-0 lg-rule-l p-5 sm:p-7 space-y-6">
+                    <div class="rule-b pb-3 flex items-baseline justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-accent">Parametri</p>
+                            <h2 class="font-serif text-3xl text-cream">Configurazione</h2>
+                        </div>
+                        <span id="extDurationBadge" class="text-[11px] uppercase tracking-[0.16em] text-accent font-semibold">5.0s</span>
+                    </div>
+
+                    <!-- Inizio / Fine -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label for="extStart" class="block text-[10px] uppercase tracking-[0.18em] text-muted">Inizio (s)</label>
+                            <input type="number" id="extStart" min="0" step="0.5" value="0" class="w-full bg-ink rule-all px-3 py-2 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="extEnd" class="block text-[10px] uppercase tracking-[0.18em] text-muted">Fine (s)</label>
+                            <input type="number" id="extEnd" min="0.5" step="0.5" value="5" class="w-full bg-ink rule-all px-3 py-2 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                        </div>
+                    </div>
+
+                    <!-- Loop -->
+                    <div class="flex items-center justify-between gap-4 rule-b pb-5">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Loop GIF</p>
+                            <p id="extLoopDesc" class="text-xs text-muted mt-0.5">Infinito (-loop 0)</p>
+                        </div>
+                        <label class="inline-flex items-center shrink-0">
+                            <input type="checkbox" id="extLoopToggle" checked class="sr-only">
+                            <span class="ed-toggle"></span>
+                        </label>
+                    </div>
+
+                    <!-- Qualità -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-baseline justify-between">
+                            <label for="extQualitySlider" class="text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Qualità &amp; colori</label>
+                            <span id="extQualityValue" class="font-serif text-2xl text-accent">75%</span>
+                        </div>
+                        <input type="range" id="extQualitySlider" min="1" max="100" value="75" class="ed-slider">
+                    </div>
+
+                    <!-- Larghezza massima -->
+                    <div class="space-y-2">
+                        <label for="extWidthSelect" class="block text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Larghezza massima</label>
+                        <select id="extWidthSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                            <option value="320">320 px (Leggera)</option>
+                            <option value="480" selected>480 px (Bilanciata)</option>
+                            <option value="640">640 px (Alta)</option>
+                            <option value="720">720 px (HD)</option>
+                            <option value="0">Originale</option>
+                        </select>
+                    </div>
+
+                    <!-- FPS -->
+                    <div class="space-y-2">
+                        <label for="extFpsSelect" class="block text-[11px] uppercase tracking-[0.18em] text-cream font-semibold">Fluidità (FPS)</label>
+                        <select id="extFpsSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-accent rounded-none">
+                            <option value="5">5 FPS</option>
+                            <option value="10" selected>10 FPS (Standard)</option>
+                            <option value="12">12 FPS</option>
+                            <option value="15">15 FPS</option>
+                            <option value="20">20 FPS</option>
+                            <option value="24">24 FPS</option>
+                        </select>
+                    </div>
+
+                    <!-- Stima peso -->
+                    <div class="rule-all bg-ink p-4 space-y-1">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-muted">Stima indicativa GIF</p>
+                        <p id="extEstimatedSize" class="font-serif text-4xl text-cream leading-none">~0 KB</p>
+                        <p id="extEstimatedFrames" class="text-[11px] text-muted pt-1">0 fotogrammi</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
     </main>
 
-    <!-- Canvas nascosto per la cattura dei frame -->
+    <!-- Footer editoriale minimale -->
+    <footer class="rule-t bg-ink py-5 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-[0.2em] text-muted">
+            <span>VINZGIF &middot; v2.1</span>
+            <span class="opacity-60">EDIZIONE EDITORIALE</span>
+        </div>
+    </footer>
+
+    <!-- Canvas nascosto per estrazione frame -->
     <canvas id="captureCanvas" class="hidden"></canvas>
 
-    <script>
-        // ============================================================
-        // ELEMENTI DEL DOM
-        // ============================================================
-        const uploadSection = document.getElementById('uploadSection');
-        const editorSection = document.getElementById('editorSection');
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('fileInput');
-        const selectFileBtn = document.getElementById('selectFileBtn');
-        const changeVideoBtn = document.getElementById('changeVideoBtn');
+    <!-- Toast di notifica -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-cream text-ink text-[11px] uppercase tracking-[0.2em] font-bold px-5 py-3 rule-all opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        Notifica
+    </div>
 
+    <script>
+        /* =========================================================
+           UTILITÀ GENERALI & TOAST
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2400);
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes <= 0) return '0 KB';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        function formatTimecodeFFmpeg(sec) {
+            const s = Math.max(0, Number(sec) || 0);
+            const hrs = Math.floor(s / 3600);
+            const mins = Math.floor((s % 3600) / 60);
+            const secs = (s % 60).toFixed(2).padStart(5, '0');
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${secs}`;
+        }
+
+        /* =========================================================
+           GESTIONE SCHEDE (01..04)
+           ========================================================= */
+        const tabButtons = document.querySelectorAll('.ed-tab');
+        const panelLocal = document.getElementById('panel-local');
+        const panelExternal = document.getElementById('panel-external');
+        const extSectionLabel = document.getElementById('extSectionLabel');
+        const extTitle = document.getElementById('extTitle');
+        const extUrlInput = document.getElementById('extUrlInput');
+        const extUrlHint = document.getElementById('extUrlHint');
+        const extEmbedContainer = document.getElementById('extEmbedContainer');
+
+        const PLATFORM_META = {
+            youtube: {
+                section: 'Sezione 02',
+                title: 'Importa da YouTube',
+                placeholder: 'https://www.youtube.com/watch?v=...',
+                hint: 'Supporta URL standard (youtube.com/watch?v=...), brevi (youtu.be/...), Shorts ed embed.',
+                exampleUrl: 'https://www.youtube.com/watch?v=VIDEO_ID'
+            },
+            vimeo: {
+                section: 'Sezione 03',
+                title: 'Importa da Vimeo',
+                placeholder: 'https://vimeo.com/123456789',
+                hint: 'Supporta link standard vimeo.com/ID e player.vimeo.com/video/ID.',
+                exampleUrl: 'https://vimeo.com/VIDEO_ID'
+            },
+            pinterest: {
+                section: 'Sezione 04',
+                title: 'Importa da Pinterest',
+                placeholder: 'https://www.pinterest.com/pin/123456789/',
+                hint: 'Supporta link a Pin video con ID numerico.',
+                exampleUrl: 'https://www.pinterest.com/pin/PIN_ID/'
+            }
+        };
+
+        let activeTab = 'local';
+        const extUrls = { youtube: '', vimeo: '', pinterest: '' };
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                activeTab = target;
+                tabButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (target === 'local') {
+                    panelLocal.classList.remove('hidden');
+                    panelExternal.classList.add('hidden');
+                } else {
+                    panelLocal.classList.add('hidden');
+                    panelExternal.classList.remove('hidden');
+                    const meta = PLATFORM_META[target];
+                    extSectionLabel.textContent = meta.section;
+                    extTitle.textContent = meta.title;
+                    extUrlInput.placeholder = meta.placeholder;
+                    extUrlHint.textContent = meta.hint;
+                    extUrlInput.value = extUrls[target] || '';
+                    resetExtEmbedPlaceholder();
+                    if (extUrls[target]) {
+                        renderExternalEmbed(target, extUrls[target]);
+                    }
+                    updateExternalCommandsAndEstimate();
+                }
+            });
+        });
+
+        /* =========================================================
+           TAB 1: FILE LOCALE (gif.js + Web Worker Blob)
+           ========================================================= */
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const localWorkspace = document.getElementById('localWorkspace');
         const videoPlayer = document.getElementById('videoPlayer');
         const videoFileName = document.getElementById('videoFileName');
-        const videoMetaInfo = document.getElementById('videoMetaInfo');
+        const changeFileBtn = document.getElementById('changeFileBtn');
 
         const rangeStart = document.getElementById('rangeStart');
         const rangeEnd = document.getElementById('rangeEnd');
-        const rangeSelected = document.getElementById('rangeSelected');
-        const rangePlayhead = document.getElementById('rangePlayhead');
         const inputStart = document.getElementById('inputStart');
         const inputEnd = document.getElementById('inputEnd');
-        const clipDurationLabel = document.getElementById('clipDurationLabel');
         const setStartHereBtn = document.getElementById('setStartHereBtn');
         const setEndHereBtn = document.getElementById('setEndHereBtn');
         const previewSelectionBtn = document.getElementById('previewSelectionBtn');
+        const clipDurationBadge = document.getElementById('clipDurationBadge');
 
         const loopToggle = document.getElementById('loopToggle');
         const loopDesc = document.getElementById('loopDesc');
         const qualitySlider = document.getElementById('qualitySlider');
         const qualityValue = document.getElementById('qualityValue');
-        const resolutionSelect = document.getElementById('resolutionSelect');
+        const widthSelect = document.getElementById('widthSelect');
         const fpsSelect = document.getElementById('fpsSelect');
         const estimatedSize = document.getElementById('estimatedSize');
         const estimatedFrames = document.getElementById('estimatedFrames');
 
-        const generateBtn = document.getElementById('generateBtn');
+        const generateGifBtn = document.getElementById('generateGifBtn');
         const progressContainer = document.getElementById('progressContainer');
         const progressStatus = document.getElementById('progressStatus');
         const progressPercent = document.getElementById('progressPercent');
         const progressBar = document.getElementById('progressBar');
 
         const resultSection = document.getElementById('resultSection');
-        const gifResultImg = document.getElementById('gifResultImg');
-        const finalSize = document.getElementById('finalSize');
-        const finalDimensions = document.getElementById('finalDimensions');
-        const finalDuration = document.getElementById('finalDuration');
+        const resultGifImg = document.getElementById('resultGifImg');
         const downloadGifBtn = document.getElementById('downloadGifBtn');
+        const resultSizeLabel = document.getElementById('resultSizeLabel');
+        const resultDimLabel = document.getElementById('resultDimLabel');
+        const resultLoopLabel = document.getElementById('resultLoopLabel');
 
         const captureCanvas = document.getElementById('captureCanvas');
         const ctx = captureCanvas.getContext('2d', { willReadFrequently: true });
 
-        // ============================================================
-        // STATO APPLICAZIONE
-        // ============================================================
+        // Controlli Frame di Cover (Frame 0)
+        const captureCoverBtn = document.getElementById('captureCoverBtn');
+        const coverEmptyState = document.getElementById('coverEmptyState');
+        const coverActiveState = document.getElementById('coverActiveState');
+        const coverThumbImg = document.getElementById('coverThumbImg');
+        const coverTimeLabel = document.getElementById('coverTimeLabel');
+        const exportCoverPngBtn = document.getElementById('exportCoverPngBtn');
+        const removeCoverBtn = document.getElementById('removeCoverBtn');
+        const coverModeBtns = document.querySelectorAll('.cover-mode-btn');
+        const coverDurationRow = document.getElementById('coverDurationRow');
+        const coverDurationSlider = document.getElementById('coverDurationSlider');
+        const coverDurationValue = document.getElementById('coverDurationValue');
+
         let currentVideoFile = null;
         let currentVideoUrl = null;
         let currentGifUrl = null;
@@ -721,269 +840,207 @@
         let isGenerating = false;
         let gifWorkerBlobUrl = null;
 
-        // ============================================================
-        // FUNZIONI DI UTILITÀ
-        // ============================================================
-        function formatBytes(bytes) {
-            if (bytes < 1024) return bytes + ' B';
-            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-        }
+        // Stato Frame di Cover
+        let coverTime = null;
+        let coverDataUrl = null;
+        let coverMode = 'preroll'; // 'preroll' | 'offset'
+        let coverDuration = 0.5;
 
-        function showToast(message, type = 'info') {
-            const box = document.getElementById('toastBox');
-            const msg = document.getElementById('toastMsg');
-            const icon = document.getElementById('toastIcon');
-            msg.textContent = message;
+        // Caricamento file
+        browseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+        dropZone.addEventListener('click', () => fileInput.click());
+        changeFileBtn.addEventListener('click', () => fileInput.click());
 
-            if (type === 'error') {
-                icon.innerHTML = `<svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
-            } else {
-                icon.innerHTML = `<svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
-            }
-
-            box.classList.remove('hidden');
-            clearTimeout(box._timer);
-            box._timer = setTimeout(() => box.classList.add('hidden'), 4000);
-        }
-
-        // Crea il Web Worker di gif.js come Blob URL locale per evitare errori CORS
-        async function getGifWorkerUrl() {
-            if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
-            try {
-                const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-                const code = await resp.text();
-                const blob = new Blob([code], { type: 'application/javascript' });
-                gifWorkerBlobUrl = URL.createObjectURL(blob);
-                return gifWorkerBlobUrl;
-            } catch (err) {
-                console.warn('Impossibile creare worker Blob URL, fallback diretto:', err);
-                return 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js';
-            }
-        }
-
-        // ============================================================
-        // CARICAMENTO VIDEO (Drag & Drop + Input)
-        // ============================================================
-        selectFileBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            fileInput.click();
-        });
-
-        dropzone.addEventListener('click', () => fileInput.click());
-
-        dropzone.addEventListener('dragover', (e) => {
+        dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
-            dropzone.classList.add('dropzone-active');
+            dropZone.classList.add('drop-active');
         });
-
-        dropzone.addEventListener('dragleave', () => {
-            dropzone.classList.remove('dropzone-active');
-        });
-
-        dropzone.addEventListener('drop', (e) => {
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+        dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
-            dropzone.classList.remove('dropzone-active');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                handleVideoFile(e.dataTransfer.files[0]);
-            }
+            dropZone.classList.remove('drop-active');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('video/')) loadVideoFile(file);
+            else showToast('Seleziona un file video valido');
         });
 
         fileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files[0]) {
-                handleVideoFile(e.target.files[0]);
-            }
+            const file = e.target.files[0];
+            if (file) loadVideoFile(file);
         });
 
-        changeVideoBtn.addEventListener('click', () => {
-            if (isGenerating) return;
-            fileInput.value = '';
-            fileInput.click();
-        });
-
-        function handleVideoFile(file) {
-            if (!file.type.startsWith('video/')) {
-                showToast('Seleziona un file video valido (MP4, WebM, MOV).', 'error');
-                return;
-            }
-
+        function loadVideoFile(file) {
             if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-            if (currentGifUrl) {
-                URL.revokeObjectURL(currentGifUrl);
-                currentGifUrl = null;
-            }
-
             currentVideoFile = file;
             currentVideoUrl = URL.createObjectURL(file);
             videoPlayer.src = currentVideoUrl;
             videoFileName.textContent = file.name;
             resultSection.classList.add('hidden');
             progressContainer.classList.add('hidden');
+            clearCoverFrame();
 
             videoPlayer.onloadedmetadata = () => {
-                videoDuration = videoPlayer.duration;
-                videoMetaInfo.textContent = `${videoPlayer.videoWidth}×${videoPlayer.videoHeight} px • ${videoDuration.toFixed(1)}s • ${formatBytes(file.size)}`;
+                videoDuration = Math.max(0.1, videoPlayer.duration || 0.1);
+                const defaultEnd = Math.min(5, videoDuration);
 
-                // Configura range slider
                 rangeStart.max = videoDuration;
                 rangeEnd.max = videoDuration;
                 inputStart.max = videoDuration;
                 inputEnd.max = videoDuration;
 
-                const defaultEnd = Math.min(videoDuration, 5);
-                setTrimValues(0, defaultEnd);
-
-                uploadSection.classList.add('hidden');
-                editorSection.classList.remove('hidden');
-                updateEstimation();
-            };
-
-            videoPlayer.onerror = () => {
-                showToast('Formato video non supportato dal browser. Prova con un MP4 o WebM.', 'error');
+                setRangeValues(0, defaultEnd);
+                dropZone.classList.add('hidden');
+                localWorkspace.classList.remove('hidden');
+                updateLocalEstimation();
             };
         }
 
-        // ============================================================
-        // CONTROLLI DI TAGLIO (INIZIO / FINE)
-        // ============================================================
-        function setTrimValues(start, end) {
+        function setRangeValues(start, end) {
             start = Math.max(0, Math.min(start, videoDuration - 0.1));
             end = Math.max(start + 0.1, Math.min(end, videoDuration));
-
             rangeStart.value = start.toFixed(1);
-            rangeEnd.value = end.toFixed(1);
             inputStart.value = start.toFixed(1);
+            rangeEnd.value = end.toFixed(1);
             inputEnd.value = end.toFixed(1);
-
-            const startPct = (start / videoDuration) * 100;
-            const endPct = (end / videoDuration) * 100;
-            rangeSelected.style.left = startPct + '%';
-            rangeSelected.style.width = (endPct - startPct) + '%';
-
-            const clipLen = end - start;
-            clipDurationLabel.textContent = clipLen.toFixed(1) + 's';
-            updateEstimation();
+            clipDurationBadge.textContent = `Durata: ${(end - start).toFixed(1)}s`;
+            updateLocalEstimation();
         }
 
-        rangeStart.addEventListener('input', () => {
-            let s = parseFloat(rangeStart.value);
-            let e = parseFloat(rangeEnd.value);
-            if (s >= e - 0.1) s = e - 0.1;
-            setTrimValues(s, e);
-            videoPlayer.currentTime = s;
-        });
-
-        rangeEnd.addEventListener('input', () => {
-            let s = parseFloat(rangeStart.value);
-            let e = parseFloat(rangeEnd.value);
-            if (e <= s + 0.1) e = s + 0.1;
-            setTrimValues(s, e);
-            videoPlayer.currentTime = e;
-        });
-
-        inputStart.addEventListener('change', () => {
-            const s = parseFloat(inputStart.value) || 0;
-            const e = parseFloat(inputEnd.value) || videoDuration;
-            setTrimValues(s, e);
-            videoPlayer.currentTime = parseFloat(rangeStart.value);
-        });
-
-        inputEnd.addEventListener('change', () => {
-            const s = parseFloat(inputStart.value) || 0;
-            const e = parseFloat(inputEnd.value) || videoDuration;
-            setTrimValues(s, e);
-        });
+        rangeStart.addEventListener('input', () => setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1));
+        rangeEnd.addEventListener('input', () => setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1));
+        inputStart.addEventListener('change', () => setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1));
+        inputEnd.addEventListener('change', () => setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1));
 
         setStartHereBtn.addEventListener('click', () => {
-            const t = videoPlayer.currentTime;
-            const e = Math.max(t + 0.2, parseFloat(rangeEnd.value));
-            setTrimValues(t, e);
-            showToast(`Inizio impostato a ${t.toFixed(1)}s`);
-        });
-
-        setEndHereBtn.addEventListener('click', () => {
-            const t = videoPlayer.currentTime;
-            const s = Math.min(t - 0.2, parseFloat(rangeStart.value));
-            setTrimValues(s, t);
-            showToast(`Fine impostata a ${t.toFixed(1)}s`);
-        });
-
-        // Aggiorna la lancetta del playhead e gestisce l'anteprima del ritaglio
-        videoPlayer.addEventListener('timeupdate', () => {
             if (!videoDuration) return;
-            const pct = (videoPlayer.currentTime / videoDuration) * 100;
-            rangePlayhead.style.left = pct + '%';
-
-            if (isPreviewingClip && videoPlayer.currentTime >= parseFloat(rangeEnd.value)) {
-                videoPlayer.pause();
-                isPreviewingClip = false;
-            }
+            setRangeValues(videoPlayer.currentTime, Math.max(videoPlayer.currentTime + 0.1, parseFloat(rangeEnd.value)));
+        });
+        setEndHereBtn.addEventListener('click', () => {
+            if (!videoDuration) return;
+            setRangeValues(Math.min(parseFloat(rangeStart.value), videoPlayer.currentTime - 0.1), videoPlayer.currentTime);
         });
 
         previewSelectionBtn.addEventListener('click', () => {
-            const s = parseFloat(rangeStart.value);
+            if (!videoDuration) return;
             isPreviewingClip = true;
-            videoPlayer.currentTime = s;
+            videoPlayer.currentTime = parseFloat(rangeStart.value) || 0;
             videoPlayer.play();
         });
 
-        // ============================================================
-        // IMPOSTAZIONI QUALITÀ, LOOP E STIMA PESO
-        // ============================================================
+        videoPlayer.addEventListener('timeupdate', () => {
+            if (!isPreviewingClip) return;
+            const end = parseFloat(rangeEnd.value) || videoDuration;
+            if (videoPlayer.currentTime >= end) {
+                if (loopToggle.checked) {
+                    videoPlayer.currentTime = parseFloat(rangeStart.value) || 0;
+                } else {
+                    videoPlayer.pause();
+                    isPreviewingClip = false;
+                }
+            }
+        });
+        videoPlayer.addEventListener('pause', () => { isPreviewingClip = false; });
+
+        // Gestione Frame di Cover (Frame 0)
+        function clearCoverFrame() {
+            coverTime = null;
+            coverDataUrl = null;
+            coverThumbImg.src = '';
+            exportCoverPngBtn.href = '#';
+            coverActiveState.classList.add('hidden');
+            coverEmptyState.classList.remove('hidden');
+            updateLocalEstimation();
+        }
+
+        captureCoverBtn.addEventListener('click', () => {
+            if (!currentVideoFile || !videoDuration) {
+                showToast('Carica prima un file video locale');
+                return;
+            }
+            const t = videoPlayer.currentTime;
+            coverTime = t;
+
+            const vw = videoPlayer.videoWidth || 640;
+            const vh = videoPlayer.videoHeight || 360;
+            const off = document.createElement('canvas');
+            off.width = vw;
+            off.height = vh;
+            const octx = off.getContext('2d');
+            octx.drawImage(videoPlayer, 0, 0, vw, vh);
+            coverDataUrl = off.toDataURL('image/png');
+
+            coverThumbImg.src = coverDataUrl;
+            exportCoverPngBtn.href = coverDataUrl;
+            coverTimeLabel.textContent = t.toFixed(1) + 's';
+            coverEmptyState.classList.add('hidden');
+            coverActiveState.classList.remove('hidden');
+            updateLocalEstimation();
+            showToast(`Cover impostata a ${t.toFixed(1)}s`);
+        });
+
+        removeCoverBtn.addEventListener('click', () => {
+            clearCoverFrame();
+            showToast('Frame di cover rimosso');
+        });
+
+        coverModeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                coverMode = btn.dataset.coverMode;
+                coverModeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                coverDurationRow.classList.toggle('hidden', coverMode !== 'preroll');
+                updateLocalEstimation();
+            });
+        });
+
+        coverDurationSlider.addEventListener('input', () => {
+            coverDuration = parseFloat(coverDurationSlider.value) || 0.5;
+            coverDurationValue.textContent = coverDuration.toFixed(1) + 's';
+        });
+
         loopToggle.addEventListener('change', () => {
-            loopDesc.textContent = loopToggle.checked ? "Si ripete all'infinito" : "Si riproduce una sola volta";
+            loopDesc.textContent = loopToggle.checked ? 'Ripetizione infinita (loop: 0)' : 'Riproduzione singola (loop: -1)';
         });
 
         qualitySlider.addEventListener('input', () => {
             qualityValue.textContent = qualitySlider.value + '%';
-            updateEstimation();
+            updateLocalEstimation();
         });
-
-        resolutionSelect.addEventListener('change', updateEstimation);
-        fpsSelect.addEventListener('change', updateEstimation);
+        widthSelect.addEventListener('change', updateLocalEstimation);
+        fpsSelect.addEventListener('change', updateLocalEstimation);
 
         function getOutputDimensions() {
             const vw = videoPlayer.videoWidth || 640;
             const vh = videoPlayer.videoHeight || 360;
-            const choice = resolutionSelect.value;
-
-            if (choice === 'original') {
-                return { width: vw, height: vh };
-            }
-            const maxW = parseInt(choice, 10);
-            if (vw <= maxW) return { width: vw, height: vh };
-            const ratio = maxW / vw;
-            return {
-                width: Math.round(vw * ratio),
-                height: Math.round(vh * ratio)
-            };
+            const maxW = parseInt(widthSelect.value, 10);
+            if (!maxW || vw <= maxW) return { width: vw, height: vh };
+            const scale = maxW / vw;
+            return { width: Math.round(vw * scale), height: Math.round(vh * scale) };
         }
 
-        function updateEstimation() {
+        function updateLocalEstimation() {
             if (!videoDuration) return;
-            const start = parseFloat(rangeStart.value);
-            const end = parseFloat(rangeEnd.value);
-            const duration = Math.max(0.1, end - start);
+            const duration = Math.max(0.1, parseFloat(rangeEnd.value) - parseFloat(rangeStart.value));
             const fps = parseInt(fpsSelect.value, 10);
-            const qualityPct = parseInt(qualitySlider.value, 10);
+            const q = parseInt(qualitySlider.value, 10);
             const { width, height } = getOutputDimensions();
-
-            const frames = Math.max(1, Math.round(duration * fps));
-            // Formula empirica per stimare il peso medio di una GIF compressa LZW
-            const pixels = width * height;
-            const qualityFactor = 0.25 + (qualityPct / 100) * 0.85;
-            const bytesPerFrame = pixels * 0.14 * qualityFactor;
-            const estimatedBytes = frames * bytesPerFrame;
-
+            const extraCoverFrame = (coverDataUrl && coverMode === 'preroll') ? 1 : 0;
+            const frames = Math.max(1, Math.round(duration * fps)) + extraCoverFrame;
+            const bytes = frames * (width * height) * 0.14 * (0.25 + (q / 100) * 0.85);
             estimatedFrames.textContent = `~${frames} fotogrammi (${width}×${height} px)`;
-            estimatedSize.textContent = '~' + formatBytes(estimatedBytes);
+            estimatedSize.textContent = '~' + formatBytes(bytes);
         }
 
-        // ============================================================
-        // GENERAZIONE REALE DELLA GIF
-        // ============================================================
+        async function getGifWorkerUrl() {
+            if (gifWorkerBlobUrl) return gifWorkerBlobUrl;
+            const resp = await fetch('https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js');
+            const code = await resp.text();
+            gifWorkerBlobUrl = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+            return gifWorkerBlobUrl;
+        }
+
         function seekVideo(time) {
-            return new Promise((resolve) => {
+            return new Promise(resolve => {
                 const onSeeked = () => {
                     videoPlayer.removeEventListener('seeked', onSeeked);
                     resolve();
@@ -993,71 +1050,93 @@
             });
         }
 
-        generateBtn.addEventListener('click', async () => {
+        generateGifBtn.addEventListener('click', async () => {
             if (isGenerating || !currentVideoFile) return;
-
-            const start = parseFloat(rangeStart.value);
-            const end = parseFloat(rangeEnd.value);
-            const duration = end - start;
-            if (duration <= 0) {
-                showToast("L'intervallo selezionato non è valido.", 'error');
+            if (typeof GIF === 'undefined') {
+                showToast('Libreria gif.js non caricata');
                 return;
             }
 
             isGenerating = true;
             isPreviewingClip = false;
             videoPlayer.pause();
-
-            generateBtn.disabled = true;
-            changeVideoBtn.disabled = true;
+            generateGifBtn.disabled = true;
+            generateGifBtn.classList.add('opacity-60');
             resultSection.classList.add('hidden');
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
-            progressStatus.textContent = 'Preparazione encoder...';
+            progressStatus.textContent = 'Inizializzazione codificatore...';
 
             try {
+                const start = parseFloat(rangeStart.value) || 0;
+                const end = parseFloat(rangeEnd.value) || videoDuration;
+                const duration = Math.max(0.1, end - start);
                 const fps = parseInt(fpsSelect.value, 10);
-                const qualityPct = parseInt(qualitySlider.value, 10);
-                // Mappa 1-100% sulla scala qualità di gif.js (1 = massima, 30 = bassa/leggera)
-                const gifJsQuality = Math.max(1, Math.min(30, Math.round(30 - ((qualityPct - 1) / 99) * 29)));
-                const repeat = loopToggle.checked ? 0 : -1;
+                const qPercent = parseInt(qualitySlider.value, 10);
+                const gifQuality = Math.max(1, Math.min(30, Math.round(31 - (qPercent / 100) * 30)));
                 const { width, height } = getOutputDimensions();
 
                 captureCanvas.width = width;
                 captureCanvas.height = height;
 
-                const workerScriptUrl = await getGifWorkerUrl();
-
+                const workerUrl = await getGifWorkerUrl();
                 const gif = new GIF({
                     workers: 2,
-                    quality: gifJsQuality,
-                    width: width,
-                    height: height,
-                    repeat: repeat,
-                    workerScript: workerScriptUrl
+                    quality: gifQuality,
+                    width,
+                    height,
+                    workerScript: workerUrl,
+                    repeat: loopToggle.checked ? 0 : -1
                 });
 
                 const frameInterval = 1 / fps;
                 const totalFrames = Math.max(1, Math.floor(duration * fps));
                 const delayMs = Math.round(frameInterval * 1000);
 
-                // Fase 1: Estrazione dei fotogrammi dal video (0% -> 50%)
-                progressStatus.textContent = 'Estrazione fotogrammi dal video...';
-                for (let i = 0; i < totalFrames; i++) {
-                    const targetTime = start + (i * frameInterval);
-                    await seekVideo(Math.min(targetTime, videoDuration));
+                // Se Pre-roll è attivo, inserisci la cover come Frame 0
+                if (coverDataUrl && coverMode === 'preroll') {
+                    progressStatus.textContent = 'Inserimento frame di cover (Frame 0)...';
+                    await seekVideo(Math.min(Math.max(0, coverTime), videoDuration));
+                    ctx.drawImage(videoPlayer, 0, 0, width, height);
+                    gif.addFrame(ctx, { copy: true, delay: Math.round(coverDuration * 1000) });
+                }
 
+                // Costruisci la sequenza di timestamp da campionare
+                const timestamps = [];
+                for (let i = 0; i < totalFrames; i++) {
+                    timestamps.push(Math.min(start + i * frameInterval, videoDuration));
+                }
+
+                // Se Riordino circolare è attivo, fai partire la sequenza dal frame più vicino a coverTime
+                if (coverTime !== null && coverMode === 'offset' && timestamps.length > 1) {
+                    let bestIdx = 0;
+                    let bestDiff = Infinity;
+                    for (let i = 0; i < timestamps.length; i++) {
+                        const diff = Math.abs(timestamps[i] - coverTime);
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            bestIdx = i;
+                        }
+                    }
+                    if (bestIdx > 0) {
+                        const reordered = timestamps.slice(bestIdx).concat(timestamps.slice(0, bestIdx));
+                        timestamps.length = 0;
+                        timestamps.push(...reordered);
+                    }
+                }
+
+                progressStatus.textContent = 'Estrazione fotogrammi...';
+                for (let i = 0; i < timestamps.length; i++) {
+                    await seekVideo(timestamps[i]);
                     ctx.drawImage(videoPlayer, 0, 0, width, height);
                     gif.addFrame(ctx, { copy: true, delay: delayMs });
-
-                    const pct = Math.round(((i + 1) / totalFrames) * 50);
+                    const pct = Math.round(((i + 1) / timestamps.length) * 50);
                     progressBar.style.width = pct + '%';
                     progressPercent.textContent = pct + '%';
                 }
 
-                // Fase 2: Codifica GIF (50% -> 100%)
-                progressStatus.textContent = 'Codifica e ottimizzazione GIF...';
+                progressStatus.textContent = 'Codifica GIF...';
                 gif.on('progress', (p) => {
                     const pct = 50 + Math.round(p * 50);
                     progressBar.style.width = pct + '%';
@@ -1067,231 +1146,190 @@
                 gif.on('finished', (blob) => {
                     if (currentGifUrl) URL.revokeObjectURL(currentGifUrl);
                     currentGifUrl = URL.createObjectURL(blob);
-
-                    gifResultImg.src = currentGifUrl;
+                    resultGifImg.src = currentGifUrl;
                     downloadGifBtn.href = currentGifUrl;
-                    const baseName = currentVideoFile.name.replace(/\.[^/.]+$/, '');
-                    downloadGifBtn.download = `${baseName}.gif`;
+                    resultSizeLabel.textContent = formatBytes(blob.size);
+                    resultDimLabel.textContent = `${width}×${height}`;
+                    resultLoopLabel.textContent = loopToggle.checked ? 'Infinito' : 'Singolo';
 
-                    finalSize.textContent = formatBytes(blob.size);
-                    finalDimensions.textContent = `${width} × ${height}`;
-                    finalDuration.textContent = `${duration.toFixed(1)}s`;
-
-                    progressStatus.textContent = 'Completato!';
-                    progressBar.style.width = '100%';
-                    progressPercent.textContent = '100%';
-
+                    progressContainer.classList.add('hidden');
                     resultSection.classList.remove('hidden');
                     resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
                     isGenerating = false;
-                    generateBtn.disabled = false;
-                    changeVideoBtn.disabled = false;
-                    showToast('GIF generata con successo!');
+                    generateGifBtn.disabled = false;
+                    generateGifBtn.classList.remove('opacity-60');
+                    showToast('GIF generata con successo');
                 });
 
                 gif.render();
-
             } catch (err) {
                 console.error(err);
-                showToast('Si è verificato un errore durante la generazione della GIF.', 'error');
-                isGenerating = false;
-                generateBtn.disabled = false;
-                changeVideoBtn.disabled = false;
                 progressContainer.classList.add('hidden');
+                isGenerating = false;
+                generateGifBtn.disabled = false;
+                generateGifBtn.classList.remove('opacity-60');
+                showToast('Errore durante la generazione della GIF');
             }
         });
 
-        // ============================================================
-        // GESTIONE SCHEDE (FILE LOCALE / DA LINK YOUTUBE)
-        // ============================================================
-        const tabLocalBtn = document.getElementById('tabLocalBtn');
-        const tabYoutubeBtn = document.getElementById('tabYoutubeBtn');
-        const localModeWrapper = document.getElementById('localModeWrapper');
-        const youtubeModeWrapper = document.getElementById('youtubeModeWrapper');
+        /* =========================================================
+           TAB 2, 3, 4: YOUTUBE, VIMEO, PINTEREST
+           ========================================================= */
+        const extLoadBtn = document.getElementById('extLoadBtn');
+        const extStart = document.getElementById('extStart');
+        const extEnd = document.getElementById('extEnd');
+        const extDurationBadge = document.getElementById('extDurationBadge');
+        const extLoopToggle = document.getElementById('extLoopToggle');
+        const extLoopDesc = document.getElementById('extLoopDesc');
+        const extQualitySlider = document.getElementById('extQualitySlider');
+        const extQualityValue = document.getElementById('extQualityValue');
+        const extWidthSelect = document.getElementById('extWidthSelect');
+        const extFpsSelect = document.getElementById('extFpsSelect');
+        const extEstimatedSize = document.getElementById('extEstimatedSize');
+        const extEstimatedFrames = document.getElementById('extEstimatedFrames');
+        const cmdMp4 = document.getElementById('cmdMp4');
+        const cmdGif = document.getElementById('cmdGif');
 
-        function switchTab(mode) {
-            const activeClasses = ['bg-gradient-to-r', 'from-violet-600', 'to-fuchsia-600', 'text-white', 'shadow-md', 'shadow-violet-600/20'];
-            const inactiveClasses = ['text-zinc-400', 'hover:text-white'];
-
-            if (mode === 'local') {
-                localModeWrapper.classList.remove('hidden');
-                youtubeModeWrapper.classList.add('hidden');
-                tabLocalBtn.classList.add(...activeClasses);
-                tabLocalBtn.classList.remove(...inactiveClasses);
-                tabYoutubeBtn.classList.remove(...activeClasses);
-                tabYoutubeBtn.classList.add(...inactiveClasses);
-            } else {
-                localModeWrapper.classList.add('hidden');
-                youtubeModeWrapper.classList.remove('hidden');
-                tabYoutubeBtn.classList.add(...activeClasses);
-                tabYoutubeBtn.classList.remove(...inactiveClasses);
-                tabLocalBtn.classList.remove(...activeClasses);
-                tabLocalBtn.classList.add(...inactiveClasses);
-                updateYoutubeState();
-            }
+        function parseYouTubeId(url) {
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            return match ? match[1] : null;
         }
 
-        tabLocalBtn.addEventListener('click', () => switchTab('local'));
-        tabYoutubeBtn.addEventListener('click', () => switchTab('youtube'));
-
-        // ============================================================
-        // LOGICA SCHEDA YOUTUBE (EMBED, STIMA E COMANDO yt-dlp/ffmpeg)
-        // ============================================================
-        const ytUrlInput = document.getElementById('ytUrlInput');
-        const ytLoadBtn = document.getElementById('ytLoadBtn');
-        const ytPlaceholder = document.getElementById('ytPlaceholder');
-        const ytIframe = document.getElementById('ytIframe');
-        const ytStartInput = document.getElementById('ytStartInput');
-        const ytEndInput = document.getElementById('ytEndInput');
-        const ytDurationLabel = document.getElementById('ytDurationLabel');
-        const ytPreviewBtn = document.getElementById('ytPreviewBtn');
-        const ytLoopToggle = document.getElementById('ytLoopToggle');
-        const ytLoopDesc = document.getElementById('ytLoopDesc');
-        const ytQualitySlider = document.getElementById('ytQualitySlider');
-        const ytQualityValue = document.getElementById('ytQualityValue');
-        const ytResolutionSelect = document.getElementById('ytResolutionSelect');
-        const ytFpsSelect = document.getElementById('ytFpsSelect');
-        const ytEstimatedFrames = document.getElementById('ytEstimatedFrames');
-        const ytEstimatedSize = document.getElementById('ytEstimatedSize');
-        const ytCommandOutput = document.getElementById('ytCommandOutput');
-        const ytCopyCmdBtn = document.getElementById('ytCopyCmdBtn');
-        const ytCopyBtnText = document.getElementById('ytCopyBtnText');
-
-        let currentYtId = null;
-
-        function extractYouTubeId(url) {
-            if (!url) return null;
-            const patterns = [
-                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
-            ];
-            for (const p of patterns) {
-                const match = url.match(p);
-                if (match && match[1]) return match[1];
-            }
-            return null;
+        function parseVimeoId(url) {
+            const match = url.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)(\d+)/);
+            return match ? match[1] : null;
         }
 
-        function loadYoutubeEmbed(autoplay = false) {
-            if (!currentYtId) return;
-            const start = Math.max(0, parseInt(ytStartInput.value, 10) || 0);
-            const end = Math.max(start + 1, parseInt(ytEndInput.value, 10) || start + 5);
-            const isLoop = ytLoopToggle.checked;
-
-            const params = new URLSearchParams({
-                start: start.toString(),
-                end: end.toString(),
-                rel: '0',
-                autoplay: autoplay ? '1' : '0'
-            });
-            if (isLoop) {
-                params.set('loop', '1');
-                params.set('playlist', currentYtId);
-            }
-
-            ytIframe.src = `https://www.youtube.com/embed/${currentYtId}?${params.toString()}`;
-            ytPlaceholder.classList.add('hidden');
-            ytIframe.classList.remove('hidden');
+        function parsePinterestId(url) {
+            const match = url.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i) || url.match(/\/pin\/(\d+)/i);
+            return match ? match[1] : null;
         }
 
-        function updateYoutubeState() {
-            const start = Math.max(0, parseFloat(ytStartInput.value) || 0);
-            let end = parseFloat(ytEndInput.value);
-            if (isNaN(end) || end <= start) end = start + 1;
-
-            const duration = end - start;
-            ytDurationLabel.textContent = duration.toFixed(1) + 's';
-
-            const fps = parseInt(ytFpsSelect.value, 10);
-            const qualityPct = parseInt(ytQualitySlider.value, 10);
-            const isLoop = ytLoopToggle.checked;
-            const resChoice = ytResolutionSelect.value;
-
-            ytQualityValue.textContent = qualityPct + '%';
-            ytLoopDesc.textContent = isLoop ? "Si ripete all'infinito (-loop 0)" : "Si riproduce una sola volta (-loop -1)";
-
-            // Stima peso (ipotizza proporzioni 16:9)
-            const estWidth = resChoice === 'original' ? 1280 : parseInt(resChoice, 10);
-            const estHeight = Math.round(estWidth * (9 / 16));
-            const frames = Math.max(1, Math.round(duration * fps));
-            const qualityFactor = 0.25 + (qualityPct / 100) * 0.85;
-            const estimatedBytes = frames * (estWidth * estHeight) * 0.14 * qualityFactor;
-
-            ytEstimatedFrames.textContent = `~${frames} fotogrammi (${estWidth}×${estHeight} px)`;
-            ytEstimatedSize.textContent = '~' + formatBytes(estimatedBytes);
-
-            // Costruzione comando yt-dlp + ffmpeg con palette ottimizzata
-            const targetUrl = currentYtId
-                ? `https://www.youtube.com/watch?v=${currentYtId}`
-                : (ytUrlInput.value.trim() || 'https://www.youtube.com/watch?v=ID_VIDEO');
-            const scaleFilter = resChoice === 'original' ? '' : `,scale=${resChoice}:-1:flags=lanczos`;
-            const maxColors = Math.max(16, Math.min(256, Math.round(16 + (qualityPct / 100) * 240)));
-            const loopFlag = isLoop ? 0 : -1;
-
-            const cmd = `yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" --download-sections "*${start}-${end}" -o "clip.mp4" "${targetUrl}" && ffmpeg -y -i clip.mp4 -vf "fps=${fps}${scaleFilter},split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} output.gif`;
-            ytCommandOutput.textContent = cmd;
+        function resetExtEmbedPlaceholder() {
+            extEmbedContainer.innerHTML = `
+                <div class="text-center px-6">
+                    <p class="font-serif text-2xl text-cream/80">Anteprima video</p>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Incolla un link qui sopra e premi Carica</p>
+                </div>`;
         }
 
-        ytLoadBtn.addEventListener('click', () => {
-            const url = ytUrlInput.value.trim();
-            const id = extractYouTubeId(url);
-            if (!id) {
-                showToast('URL YouTube non valido. Controlla il link e riprova.', 'error');
+        function renderExternalEmbed(platform, url) {
+            if (!url) {
+                resetExtEmbedPlaceholder();
                 return;
             }
-            currentYtId = id;
-            loadYoutubeEmbed(false);
-            updateYoutubeState();
-            showToast('Video YouTube caricato nel player!');
-        });
+            const start = Math.max(0, Math.floor(parseFloat(extStart.value) || 0));
+            const end = Math.max(start + 1, Math.floor(parseFloat(extEnd.value) || 5));
 
-        ytUrlInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                ytLoadBtn.click();
-            }
-        });
-
-        ytPreviewBtn.addEventListener('click', () => {
-            if (!currentYtId) {
-                const id = extractYouTubeId(ytUrlInput.value.trim());
+            if (platform === 'youtube') {
+                const id = parseYouTubeId(url);
                 if (!id) {
-                    showToast('Inserisci e carica prima un link YouTube valido.', 'error');
+                    showToast('URL YouTube non riconosciuto');
                     return;
                 }
-                currentYtId = id;
+                extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}?start=${start}&end=${end}&rel=0" title="Anteprima YouTube" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            } else if (platform === 'vimeo') {
+                const id = parseVimeoId(url);
+                if (!id) {
+                    showToast('URL Vimeo non riconosciuto');
+                    return;
+                }
+                extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${id}#t=${start}s" title="Anteprima Vimeo" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+            } else if (platform === 'pinterest') {
+                const id = parsePinterestId(url);
+                if (id) {
+                    extEmbedContainer.innerHTML = `<iframe class="w-full h-full bg-paper" src="https://assets.pinterest.com/ext/embed.html?id=${id}" title="Anteprima Pinterest" frameborder="0" scrolling="no"></iframe>`;
+                } else {
+                    extEmbedContainer.innerHTML = `
+                        <div class="text-center px-6">
+                            <p class="font-serif text-2xl text-cream">Link Pinterest pronto</p>
+                            <p class="text-xs text-muted mt-1.5">Anteprima non disponibile per URL brevi; usa comunque i comandi qui sotto per scaricare il clip.</p>
+                        </div>`;
+                }
             }
-            loadYoutubeEmbed(true);
-            updateYoutubeState();
-        });
+        }
 
-        [ytStartInput, ytEndInput, ytLoopToggle, ytQualitySlider, ytResolutionSelect, ytFpsSelect].forEach(el => {
-            el.addEventListener('input', updateYoutubeState);
-            el.addEventListener('change', updateYoutubeState);
-        });
+        function updateExternalCommandsAndEstimate() {
+            const s = Math.max(0, parseFloat(extStart.value) || 0);
+            const e = Math.max(s + 0.5, parseFloat(extEnd.value) || 5);
+            const dur = Math.max(0.5, e - s);
+            extDurationBadge.textContent = dur.toFixed(1) + 's';
 
-        ytCopyCmdBtn.addEventListener('click', () => {
-            const text = ytCommandOutput.textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                ytCopyBtnText.textContent = 'Copiato!';
-                showToast('Comando copiato negli appunti!');
-                setTimeout(() => {
-                    ytCopyBtnText.textContent = 'Copia comando';
-                }, 2000);
-            } catch (err) {
-                showToast('Impossibile copiare automaticamente il comando.', 'error');
+            const fps = parseInt(extFpsSelect.value, 10);
+            const q = parseInt(extQualitySlider.value, 10);
+            const w = parseInt(extWidthSelect.value, 10);
+            const estW = w || 640;
+            const estH = Math.round(estW * 9 / 16);
+            const frames = Math.max(1, Math.round(dur * fps));
+            const bytes = frames * (estW * estH) * 0.14 * (0.25 + (q / 100) * 0.85);
+            extEstimatedFrames.textContent = `~${frames} fotogrammi (${w ? w + ' px largh.' : 'originale'})`;
+            extEstimatedSize.textContent = '~' + formatBytes(bytes);
+
+            const platform = activeTab === 'local' ? 'youtube' : activeTab;
+            const url = (extUrls[platform] || PLATFORM_META[platform].exampleUrl).replace(/"/g, '\\"');
+            const startTc = formatTimecodeFFmpeg(s);
+            const endTc = formatTimecodeFFmpeg(e);
+            const scaleFilter = w ? `,scale=${w}:-1:flags=lanczos` : '';
+            const maxColors = Math.max(32, Math.min(256, Math.round(32 + (q / 100) * 224)));
+            const loopFlag = extLoopToggle.checked ? 0 : -1;
+
+            cmdMp4.textContent = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "clip_${platform}.mp4" "${url}"`;
+            cmdGif.textContent = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "temp_clip.mp4" "${url}" && ffmpeg -y -i "temp_clip.mp4" -vf "fps=${fps}${scaleFilter},split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} "vinzgif_${platform}.gif" && rm "temp_clip.mp4"`;
+        }
+
+        extLoadBtn.addEventListener('click', () => {
+            if (activeTab === 'local') return;
+            const url = extUrlInput.value.trim();
+            if (!url) {
+                showToast('Incolla un link valido');
+                return;
             }
-            document.body.removeChild(textarea);
+            extUrls[activeTab] = url;
+            renderExternalEmbed(activeTab, url);
+            updateExternalCommandsAndEstimate();
         });
 
-        updateYoutubeState();
+        [extStart, extEnd, extWidthSelect, extFpsSelect].forEach(el => {
+            el.addEventListener('input', updateExternalCommandsAndEstimate);
+            el.addEventListener('change', updateExternalCommandsAndEstimate);
+        });
+        extQualitySlider.addEventListener('input', () => {
+            extQualityValue.textContent = extQualitySlider.value + '%';
+            updateExternalCommandsAndEstimate();
+        });
+        extLoopToggle.addEventListener('change', () => {
+            extLoopDesc.textContent = extLoopToggle.checked ? 'Infinito (-loop 0)' : 'Singolo (-loop -1)';
+            updateExternalCommandsAndEstimate();
+        });
+
+        // Copia comandi (compatibile anche con iFrame via execCommand)
+        document.querySelectorAll('.copy-cmd-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetEl = document.getElementById(btn.dataset.copyTarget);
+                if (!targetEl) return;
+                const text = targetEl.textContent;
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    const original = btn.textContent;
+                    btn.textContent = 'Copiato!';
+                    showToast('Comando copiato negli appunti');
+                    setTimeout(() => { btn.textContent = original; }, 1600);
+                } catch (err) {
+                    showToast('Impossibile copiare');
+                }
+                document.body.removeChild(ta);
+            });
+        });
+
+        // Inizializza stime esterne al caricamento
+        updateExternalCommandsAndEstimate();
     </script>
 </body>
 </html>
