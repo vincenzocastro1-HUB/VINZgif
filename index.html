@@ -373,31 +373,27 @@
                             <span id="clipDurationBadge" class="text-[11px] uppercase tracking-[0.18em] text-accent font-semibold">Durata: 0.0s</span>
                         </div>
 
-                        <!-- Due miniature live con bordo arancione -->
-                        <div class="grid grid-cols-2 gap-4 sm:gap-8">
-                        <!-- Due riquadri timecode editoriali con bordo arancione -->
+                        <!-- Due miniature LIVE con bordo arancione -->
                         <div class="grid grid-cols-2 gap-4 sm:gap-8">
                             <div class="space-y-2">
-                                <div class="aspect-video bg-paper border-2 border-accent overflow-hidden relative flex flex-col items-center justify-center p-4 text-center">
-                                    <span class="text-[9px] uppercase tracking-[0.26em] text-accent font-semibold mb-1">Punto I</span>
-                                    <span id="extStartThumbBadge" class="font-serif text-4xl sm:text-5xl text-cream leading-none tabular-nums">0:00</span>
-                                    <span id="extStartIconSlot" class="text-cream/40 mt-2"></span>
+                                <div class="aspect-video bg-black border-2 border-accent overflow-hidden relative flex items-center justify-center">
+                                    <canvas id="localStartCanvas" class="w-full h-full object-contain hidden"></canvas>
+                                    <span id="localStartPh" class="text-[10px] uppercase tracking-[0.18em] text-muted">Frame I</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] uppercase tracking-[0.22em] text-cream/90">Inizio (I)</span>
-                                    <span id="extSeekHintStart" class="text-[10px] uppercase tracking-[0.14em] text-muted">Salta al rilascio</span>
+                                    <button type="button" id="setStartHereBtn" class="text-[10px] uppercase tracking-[0.14em] text-accent hover:underline">Usa ora</button>
                                 </div>
                             </div>
 
                             <div class="space-y-2">
-                                <div class="aspect-video bg-paper border-2 border-accent overflow-hidden relative flex flex-col items-center justify-center p-4 text-center">
-                                    <span class="text-[9px] uppercase tracking-[0.26em] text-accent font-semibold mb-1">Punto F</span>
-                                    <span id="extEndThumbBadge" class="font-serif text-4xl sm:text-5xl text-cream leading-none tabular-nums">0:05</span>
-                                    <span id="extEndIconSlot" class="text-cream/40 mt-2"></span>
+                                <div class="aspect-video bg-black border-2 border-accent overflow-hidden relative flex items-center justify-center">
+                                    <canvas id="localEndCanvas" class="w-full h-full object-contain hidden"></canvas>
+                                    <span id="localEndPh" class="text-[10px] uppercase tracking-[0.18em] text-muted">Frame F</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[11px] uppercase tracking-[0.22em] text-cream/90">Fine (F)</span>
-                                    <span id="extSeekHintEnd" class="text-[10px] uppercase tracking-[0.14em] text-muted">Salta al rilascio</span>
+                                    <button type="button" id="setEndHereBtn" class="text-[10px] uppercase tracking-[0.14em] text-accent hover:underline">Usa ora</button>
                                 </div>
                             </div>
                         </div>
@@ -630,28 +626,30 @@
                             <span id="extDurationBadge" class="text-[11px] uppercase tracking-[0.18em] text-accent font-semibold">5.0s</span>
                         </div>
 
-                        <!-- Due miniature con bordo arancione -->
+                        <!-- Due card timecode editoriali in Instrument Serif con bordo arancione -->
                         <div class="grid grid-cols-2 gap-4 sm:gap-8">
                             <div class="space-y-2">
-                                <div class="aspect-video bg-black border-2 border-accent overflow-hidden relative flex items-center justify-center">
-                                    <img id="extStartThumb" src="" alt="Anteprima inizio" class="w-full h-full object-cover hidden">
-                                    <div class="absolute inset-0 bg-ink/45 flex flex-col items-center justify-center gap-2">
-                                        <span id="extStartIconSlot" class="text-cream/85"></span>
-                                        <span id="extStartThumbBadge" class="bg-ink/90 rule-all px-2.5 py-0.5 text-[11px] tabular-nums text-cream font-semibold">0:00</span>
-                                    </div>
+                                <div class="aspect-video bg-paper border-2 border-accent overflow-hidden relative flex flex-col items-center justify-center p-4 text-center">
+                                    <span class="text-[9px] uppercase tracking-[0.26em] text-accent font-semibold mb-1">Punto I</span>
+                                    <span id="extStartThumbBadge" class="font-serif text-4xl sm:text-5xl text-cream leading-none tabular-nums">00:00</span>
+                                    <span id="extStartIconSlot" class="text-cream/40 mt-2"></span>
                                 </div>
-                                <span class="block text-[11px] uppercase tracking-[0.22em] text-cream/90">Inizio (I)</span>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] uppercase tracking-[0.22em] text-cream/90">Inizio (I)</span>
+                                    <span class="text-[10px] uppercase tracking-[0.14em] text-muted hidden sm:inline">Salta al rilascio</span>
+                                </div>
                             </div>
 
                             <div class="space-y-2">
-                                <div class="aspect-video bg-black border-2 border-accent overflow-hidden relative flex items-center justify-center">
-                                    <img id="extEndThumb" src="" alt="Anteprima fine" class="w-full h-full object-cover hidden">
-                                    <div class="absolute inset-0 bg-ink/45 flex flex-col items-center justify-center gap-2">
-                                        <span id="extEndIconSlot" class="text-cream/85"></span>
-                                        <span id="extEndThumbBadge" class="bg-ink/90 rule-all px-2.5 py-0.5 text-[11px] tabular-nums text-cream font-semibold">0:05</span>
-                                    </div>
+                                <div class="aspect-video bg-paper border-2 border-accent overflow-hidden relative flex flex-col items-center justify-center p-4 text-center">
+                                    <span class="text-[9px] uppercase tracking-[0.26em] text-accent font-semibold mb-1">Punto F</span>
+                                    <span id="extEndThumbBadge" class="font-serif text-4xl sm:text-5xl text-cream leading-none tabular-nums">00:05</span>
+                                    <span id="extEndIconSlot" class="text-cream/40 mt-2"></span>
                                 </div>
-                                <span class="block text-[11px] uppercase tracking-[0.22em] text-cream/90">Fine (F)</span>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] uppercase tracking-[0.22em] text-cream/90">Fine (F)</span>
+                                    <span class="text-[10px] uppercase tracking-[0.14em] text-muted hidden sm:inline">Salta al rilascio</span>
+                                </div>
                             </div>
                         </div>
 
@@ -669,12 +667,12 @@
                             </div>
                             <div class="flex items-center justify-between text-xs tabular-nums text-muted pt-1">
                                 <div class="flex items-center gap-2">
-                                    <span id="extStartTimeLabel" class="text-cream/90">0:00</span>
+                                    <span id="extStartTimeLabel" class="text-cream/90">00:00</span>
                                     <input type="number" id="extStart" min="0" step="0.5" value="0" class="w-16 bg-paper rule-all px-2 py-1 text-[11px] text-cream focus:outline-none focus:border-accent rounded-none">
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <input type="number" id="extEnd" min="0.5" step="0.5" value="5" class="w-16 bg-paper rule-all px-2 py-1 text-[11px] text-cream focus:outline-none focus:border-accent rounded-none text-right">
-                                    <span id="extEndTimeLabel" class="text-cream/90">0:05</span>
+                                    <span id="extEndTimeLabel" class="text-cream/90">00:05</span>
                                 </div>
                             </div>
                         </div>
@@ -791,869 +789,893 @@
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-paper rule-all border-accent px-4 py-3 text-xs uppercase tracking-[0.16em] text-cream shadow-lg"></div>
 
     <script>
-        /* =========================================================
-           UTILITY GENERALI
-           ========================================================= */
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
+        (function () {
+            'use strict';
 
-        function formatBytes(bytes) {
-            if (!bytes || bytes < 1024) return Math.round(bytes || 0) + ' B';
-            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-        }
-
-        function formatTimecodeFFmpeg(sec) {
-            const s = Math.max(0, Number(sec) || 0);
-            const hrs = Math.floor(s / 3600);
-            const mins = Math.floor((s % 3600) / 60);
-            const secs = (s % 60).toFixed(2).padStart(5, '0');
-            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${secs}`;
-        }
-
-        function formatClock(sec, showDecimal = false) {
-            const s = Math.max(0, Number(sec) || 0);
-            const mins = Math.floor(s / 60);
-            const rem = s % 60;
-            if (showDecimal) {
-                return `${mins}:${rem.toFixed(1).padStart(4, '0')}`;
+            /* Helper sicuro per recuperare elementi DOM */
+            function byId(id) {
+                return document.getElementById(id);
             }
-            return `${mins}:${String(Math.floor(rem)).padStart(2, '0')}`;
-        }
 
-        /* =========================================================
-           ICONA OUTLINE PER PLACEHOLDER ESTERNI
-           ========================================================= */
-        const PLATFORM_ICONS = {
-            youtube: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9L15.5 12L10 15V9Z"/></svg>`,
-            vimeo: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5c-.1 2-1.5 4.7-4.2 8.2C14 19.3 11.7 21 9.8 21c-1.2 0-2.2-1.1-3-3.2l-1.6-6c-.6-2.1-1.2-3.2-1.9-3.2-.1 0-.7.3-1.6.9L.8 8.3c1-.9 2-1.8 3-2.7 1.3-1.1 2.3-1.7 3-1.8 1.6-.2 2.6.9 3 3.2.4 2.5.7 4 .8 4.6.5 2.1 1 3.1 1.6 3.1.5 0 1.2-.7 2.1-2.2.9-1.4 1.4-2.5 1.5-3.3.1-1.2-.4-1.8-1.5-1.8-.5 0-1 .1-1.6.3 1.1-3.5 3.1-5.2 6-5.1 2.2.1 3.2 1.5 3.1 4.4z"/></svg>`,
-            pinterest: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 15.2c-.3-1.2-.5-3.4.3-5.2.8-1.8 2.6-2.8 4.3-2.5 1.9.3 2.9 1.8 2.6 3.8-.3 2.1-1.5 3.7-3 3.6-.8-.1-1.4-.7-1.2-1.5l.6-2.4"/><path d="M10.4 14.2L8.9 20.4"/></svg>`
-        };
-
-        const PLATFORM_META = {
-            youtube: {
-                label: 'Incolla il link YouTube',
-                placeholder: 'https://www.youtube.com/watch?v=...',
-                hint: 'Supporta URL standard (watch?v=), brevi (youtu.be/), Shorts ed embed.',
-                exampleUrl: 'https://www.youtube.com/watch?v=VIDEO_ID'
-            },
-            vimeo: {
-                label: 'Incolla il link Vimeo',
-                placeholder: 'https://vimeo.com/123456789',
-                hint: 'Supporta URL standard vimeo.com e player.vimeo.com.',
-                exampleUrl: 'https://vimeo.com/123456789'
-            },
-            pinterest: {
-                label: 'Incolla il link Pinterest',
-                placeholder: 'https://www.pinterest.com/pin/123456789/',
-                hint: 'Supporta link pin con ID numerico.',
-                exampleUrl: 'https://www.pinterest.com/pin/123456789/'
-            }
-        };
-
-        /* =========================================================
-           GESTIONE SCHEDE (01..04)
-           ========================================================= */
-        let activeTab = 'local';
-        const tabButtons = document.querySelectorAll('.ed-tab');
-        const panelLocal = document.getElementById('panelLocal');
-        const panelExternal = document.getElementById('panelExternal');
-        const extUrlLabel = document.getElementById('extUrlLabel');
-        const extUrlInput = document.getElementById('extUrlInput');
-        const extUrlHint = document.getElementById('extUrlHint');
-        const extEmbedContainer = document.getElementById('extEmbedContainer');
-        const extStartIconSlot = document.getElementById('extStartIconSlot');
-        const extEndIconSlot = document.getElementById('extEndIconSlot');
-        const extUrls = { youtube: '', vimeo: '', pinterest: '' };
-
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.tab;
-                activeTab = target;
-                tabButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                if (target === 'local') {
-                    panelLocal.classList.remove('hidden');
-                    panelExternal.classList.add('hidden');
-                } else {
-                    panelLocal.classList.add('hidden');
-                    panelExternal.classList.remove('hidden');
-                    const meta = PLATFORM_META[target];
-                    extUrlLabel.textContent = meta.label;
-                    extUrlInput.placeholder = meta.placeholder;
-                    extUrlHint.textContent = meta.hint;
-                    extUrlInput.value = extUrls[target] || '';
-                    extStartIconSlot.innerHTML = PLATFORM_ICONS[target];
-                    extEndIconSlot.innerHTML = PLATFORM_ICONS[target];
-                    renderExternalEmbed(target, extUrls[target]);
-                    updateExternalCommandsAndEstimate();
+            /* Helper sicuro per collegare eventi */
+            function on(el, eventName, handler) {
+                if (el && typeof el.addEventListener === 'function') {
+                    el.addEventListener(eventName, handler);
                 }
-            });
-        });
-
-        /* =========================================================
-           SEZIONE 01: FILE LOCALE (gif.js + Cover Frame 0)
-           ========================================================= */
-        const dropZone = document.getElementById('dropZone');
-        const fileInput = document.getElementById('fileInput');
-        const browseBtn = document.getElementById('browseBtn');
-        const localWorkspace = document.getElementById('localWorkspace');
-        const loadedFileName = document.getElementById('loadedFileName');
-        const changeFileBtn = document.getElementById('changeFileBtn');
-        const videoPlayer = document.getElementById('videoPlayer');
-
-        const rangeStart = document.getElementById('rangeStart');
-        const rangeEnd = document.getElementById('rangeEnd');
-        const inputStart = document.getElementById('inputStart');
-        const inputEnd = document.getElementById('inputEnd');
-        const localActiveBar = document.getElementById('localActiveBar');
-        const localLabelI = document.getElementById('localLabelI');
-        const localLabelF = document.getElementById('localLabelF');
-        const localStartTimeLabel = document.getElementById('localStartTimeLabel');
-        const localEndTimeLabel = document.getElementById('localEndTimeLabel');
-        const localStartCanvas = document.getElementById('localStartCanvas');
-        const localStartPh = document.getElementById('localStartPh');
-        const localEndCanvas = document.getElementById('localEndCanvas');
-        const localEndPh = document.getElementById('localEndPh');
-        const setStartHereBtn = document.getElementById('setStartHereBtn');
-        const setEndHereBtn = document.getElementById('setEndHereBtn');
-        const previewSelectionBtn = document.getElementById('previewSelectionBtn');
-        const clipDurationBadge = document.getElementById('clipDurationBadge');
-
-        const loopToggle = document.getElementById('loopToggle');
-        const loopDesc = document.getElementById('loopDesc');
-        const qualitySlider = document.getElementById('qualitySlider');
-        const qualityValue = document.getElementById('qualityValue');
-        const widthSelect = document.getElementById('widthSelect');
-        const fpsSelect = document.getElementById('fpsSelect');
-        const estimatedSize = document.getElementById('estimatedSize');
-        const estimatedFrames = document.getElementById('estimatedFrames');
-
-        const generateBtn = document.getElementById('generateBtn');
-        const progressWrap = document.getElementById('progressWrap');
-        const progressLabel = document.getElementById('progressLabel');
-        const progressPercent = document.getElementById('progressPercent');
-        const progressBar = document.getElementById('progressBar');
-        const resultWrap = document.getElementById('resultWrap');
-        const actualMeta = document.getElementById('actualMeta');
-        const resultGifImg = document.getElementById('resultGifImg');
-        const downloadGifLink = document.getElementById('downloadGifLink');
-
-        const captureCanvas = document.getElementById('captureCanvas');
-        const ctx = captureCanvas.getContext('2d', { willReadFrequently: true });
-
-        // Controlli Frame di Cover (Frame 0)
-        const captureCoverBtn = document.getElementById('captureCoverBtn');
-        const coverEmptyState = document.getElementById('coverEmptyState');
-        const coverActiveState = document.getElementById('coverActiveState');
-        const coverThumbImg = document.getElementById('coverThumbImg');
-        const coverTimeLabel = document.getElementById('coverTimeLabel');
-        const exportCoverPngBtn = document.getElementById('exportCoverPngBtn');
-        const removeCoverBtn = document.getElementById('removeCoverBtn');
-        const coverModeBtns = document.querySelectorAll('.cover-mode-btn');
-        const coverDurationWrap = document.getElementById('coverDurationWrap');
-        const coverDurationSlider = document.getElementById('coverDurationSlider');
-        const coverDurationLabel = document.getElementById('coverDurationLabel');
-
-        let videoDuration = 0;
-        let currentObjectUrl = null;
-        let previewStopHandler = null;
-        let isGenerating = false;
-
-        // Stato Frame di Cover
-        let coverFrameTime = null;
-        let coverFrameDataUrl = null;
-        let coverMode = 'preroll'; // 'preroll' | 'offset'
-
-        browseBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            fileInput.click();
-        });
-        dropZone.addEventListener('click', () => fileInput.click());
-        changeFileBtn.addEventListener('click', () => fileInput.click());
-
-        ['dragenter', 'dragover'].forEach(evt => {
-            dropZone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropZone.classList.add('drop-active');
-            });
-        });
-        ['dragleave', 'drop'].forEach(evt => {
-            dropZone.addEventListener(evt, (e) => {
-                e.preventDefault();
-                dropZone.classList.remove('drop-active');
-            });
-        });
-        dropZone.addEventListener('drop', (e) => {
-            const file = e.dataTransfer.files && e.dataTransfer.files[0];
-            if (file) loadVideoFile(file);
-        });
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) loadVideoFile(file);
-        });
-
-        function loadVideoFile(file) {
-            if (!file.type.startsWith('video/')) {
-                showToast('Seleziona un file video valido');
-                return;
             }
-            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-            currentObjectUrl = URL.createObjectURL(file);
-            loadedFileName.textContent = file.name;
-            resultWrap.classList.add('hidden');
-            resetCoverFrame();
 
-            videoPlayer.src = currentObjectUrl;
-            videoPlayer.load();
-            videoPlayer.onloadedmetadata = () => {
-                videoDuration = Math.max(0.2, videoPlayer.duration || 1);
-                rangeStart.max = videoDuration;
-                rangeEnd.max = videoDuration;
-                inputStart.max = videoDuration;
-                inputEnd.max = videoDuration;
+            /* =========================================================
+               UTILITY GENERALI
+               ========================================================= */
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = byId('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+            }
 
-                const defaultEnd = Math.min(videoDuration, 5);
-                setRangeValues(0, defaultEnd);
-                dropZone.classList.add('hidden');
-                localWorkspace.classList.remove('hidden');
-                updateLocalEstimation();
-                scheduleLocalThumbCapture('both');
+            function formatBytes(bytes) {
+                if (!bytes || bytes < 1024) return Math.round(bytes || 0) + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            function formatTimecodeFFmpeg(sec) {
+                const s = Math.max(0, Number(sec) || 0);
+                const hrs = Math.floor(s / 3600);
+                const mins = Math.floor((s % 3600) / 60);
+                const secs = (s % 60).toFixed(2).padStart(5, '0');
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${secs}`;
+            }
+
+            function formatClock(sec, showDecimal) {
+                const s = Math.max(0, Number(sec) || 0);
+                const mins = Math.floor(s / 60);
+                const rem = s % 60;
+                if (showDecimal) {
+                    return `${mins}:${rem.toFixed(1).padStart(4, '0')}`;
+                }
+                return `${String(mins).padStart(2, '0')}:${String(Math.floor(rem)).padStart(2, '0')}`;
+            }
+
+            /* =========================================================
+               ICONA OUTLINE PER PLACEHOLDER ESTERNI
+               ========================================================= */
+            const PLATFORM_ICONS = {
+                youtube: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9L15.5 12L10 15V9Z"/></svg>`,
+                vimeo: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5c-.1 2-1.5 4.7-4.2 8.2C14 19.3 11.7 21 9.8 21c-1.2 0-2.2-1.1-3-3.2l-1.6-6c-.6-2.1-1.2-3.2-1.9-3.2-.1 0-.7.3-1.6.9L.8 8.3c1-.9 2-1.8 3-2.7 1.3-1.1 2.3-1.7 3-1.8 1.6-.2 2.6.9 3 3.2.4 2.5.7 4 .8 4.6.5 2.1 1 3.1 1.6 3.1.5 0 1.2-.7 2.1-2.2.9-1.4 1.4-2.5 1.5-3.3.1-1.2-.4-1.8-1.5-1.8-.5 0-1 .1-1.6.3 1.1-3.5 3.1-5.2 6-5.1 2.2.1 3.2 1.5 3.1 4.4z"/></svg>`,
+                pinterest: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 15.2c-.3-1.2-.5-3.4.3-5.2.8-1.8 2.6-2.8 4.3-2.5 1.9.3 2.9 1.8 2.6 3.8-.3 2.1-1.5 3.7-3 3.6-.8-.1-1.4-.7-1.2-1.5l.6-2.4"/><path d="M10.4 14.2L8.9 20.4"/></svg>`
             };
-        }
 
-        let thumbTimer = null;
-        let thumbBusy = false;
-        let pendingThumbWhich = null;
-
-        function scheduleLocalThumbCapture(which) {
-            pendingThumbWhich = (pendingThumbWhich && pendingThumbWhich !== which) ? 'both' : which;
-            clearTimeout(thumbTimer);
-            thumbTimer = setTimeout(processLocalThumbCapture, 120);
-        }
-
-        async function processLocalThumbCapture() {
-            if (thumbBusy || !videoDuration || isGenerating || !pendingThumbWhich) return;
-            const which = pendingThumbWhich;
-            pendingThumbWhich = null;
-            thumbBusy = true;
-
-            const prevTime = videoPlayer.currentTime;
-            const wasPaused = videoPlayer.paused;
-            if (!wasPaused) videoPlayer.pause();
-
-            try {
-                const vw = videoPlayer.videoWidth || 320;
-                const vh = videoPlayer.videoHeight || 180;
-                const tw = 320;
-                const th = Math.round((vh / vw) * tw);
-
-                if (which === 'start' || which === 'both') {
-                    await seekVideo(parseFloat(rangeStart.value) || 0);
-                    localStartCanvas.width = tw;
-                    localStartCanvas.height = th;
-                    localStartCanvas.getContext('2d').drawImage(videoPlayer, 0, 0, tw, th);
-                    localStartCanvas.classList.remove('hidden');
-                    localStartPh.classList.add('hidden');
-                }
-                if (which === 'end' || which === 'both') {
-                    await seekVideo(parseFloat(rangeEnd.value) || videoDuration);
-                    localEndCanvas.width = tw;
-                    localEndCanvas.height = th;
-                    localEndCanvas.getContext('2d').drawImage(videoPlayer, 0, 0, tw, th);
-                    localEndCanvas.classList.remove('hidden');
-                    localEndPh.classList.add('hidden');
-                }
-
-                await seekVideo(prevTime);
-                if (!wasPaused) videoPlayer.play();
-            } catch (e) {
-                console.warn('Anteprima frame non disponibile:', e);
-            } finally {
-                thumbBusy = false;
-                if (pendingThumbWhich) processLocalThumbCapture();
-            }
-        }
-
-        function setRangeValues(start, end) {
-            start = Math.max(0, Math.min(start, videoDuration - 0.1));
-            end = Math.max(start + 0.1, Math.min(end, videoDuration));
-            rangeStart.value = start.toFixed(1);
-            inputStart.value = start.toFixed(1);
-            rangeEnd.value = end.toFixed(1);
-            inputEnd.value = end.toFixed(1);
-            clipDurationBadge.textContent = `Durata: ${(end - start).toFixed(1)}s`;
-            localStartTimeLabel.textContent = formatClock(start, true);
-            localEndTimeLabel.textContent = formatClock(end, true);
-
-            const pStart = (start / videoDuration) * 100;
-            const pEnd = (end / videoDuration) * 100;
-            localActiveBar.style.left = pStart + '%';
-            localActiveBar.style.width = Math.max(0.5, pEnd - pStart) + '%';
-            localLabelI.style.left = pStart + '%';
-            localLabelF.style.left = pEnd + '%';
-
-            updateLocalEstimation();
-        }
-
-        rangeStart.addEventListener('input', () => {
-            setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1);
-            scheduleLocalThumbCapture('start');
-        });
-        rangeEnd.addEventListener('input', () => {
-            setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1);
-            scheduleLocalThumbCapture('end');
-        });
-        inputStart.addEventListener('change', () => {
-            setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1);
-            scheduleLocalThumbCapture('start');
-        });
-        inputEnd.addEventListener('change', () => {
-            setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1);
-            scheduleLocalThumbCapture('end');
-        });
-
-        setStartHereBtn.addEventListener('click', () => {
-            if (!videoDuration) return;
-            setRangeValues(videoPlayer.currentTime, Math.max(videoPlayer.currentTime + 0.1, parseFloat(rangeEnd.value)));
-            scheduleLocalThumbCapture('start');
-        });
-        setEndHereBtn.addEventListener('click', () => {
-            if (!videoDuration) return;
-            setRangeValues(Math.min(parseFloat(rangeStart.value), videoPlayer.currentTime - 0.1), videoPlayer.currentTime);
-            scheduleLocalThumbCapture('end');
-        });
-
-        previewSelectionBtn.addEventListener('click', () => {
-            if (!videoDuration) return;
-            const s = parseFloat(rangeStart.value) || 0;
-            const e = parseFloat(rangeEnd.value) || videoDuration;
-            if (previewStopHandler) {
-                videoPlayer.removeEventListener('timeupdate', previewStopHandler);
-            }
-            videoPlayer.currentTime = s;
-            videoPlayer.play();
-            previewStopHandler = () => {
-                if (videoPlayer.currentTime >= e) {
-                    videoPlayer.pause();
-                    videoPlayer.removeEventListener('timeupdate', previewStopHandler);
+            const PLATFORM_META = {
+                youtube: {
+                    label: 'Incolla il link YouTube',
+                    placeholder: 'https://www.youtube.com/watch?v=...',
+                    hint: 'Supporta URL standard (watch?v=), brevi (youtu.be/), Shorts ed embed.',
+                    exampleUrl: 'https://www.youtube.com/watch?v=VIDEO_ID'
+                },
+                vimeo: {
+                    label: 'Incolla il link Vimeo',
+                    placeholder: 'https://vimeo.com/123456789',
+                    hint: 'Supporta URL standard vimeo.com e player.vimeo.com.',
+                    exampleUrl: 'https://vimeo.com/123456789'
+                },
+                pinterest: {
+                    label: 'Incolla il link Pinterest',
+                    placeholder: 'https://www.pinterest.com/pin/123456789/',
+                    hint: 'Supporta link pin con ID numerico da qualsiasi dominio regionale.',
+                    exampleUrl: 'https://www.pinterest.com/pin/123456789/'
                 }
             };
-            videoPlayer.addEventListener('timeupdate', previewStopHandler);
-        });
 
-        loopToggle.addEventListener('change', () => {
-            loopDesc.textContent = loopToggle.checked ? 'Infinito (-loop 0)' : 'Singolo (-loop -1)';
-        });
-        qualitySlider.addEventListener('input', () => {
-            qualityValue.textContent = qualitySlider.value + '%';
-            updateLocalEstimation();
-        });
-        widthSelect.addEventListener('change', updateLocalEstimation);
-        fpsSelect.addEventListener('change', updateLocalEstimation);
+            /* =========================================================
+               GESTIONE SCHEDE (01..04)
+               ========================================================= */
+            let activeTab = 'local';
+            const tabButtons = document.querySelectorAll('.ed-tab');
+            const panelLocal = byId('panelLocal');
+            const panelExternal = byId('panelExternal');
+            const extUrlLabel = byId('extUrlLabel');
+            const extUrlInput = byId('extUrlInput');
+            const extUrlHint = byId('extUrlHint');
+            const extEmbedContainer = byId('extEmbedContainer');
+            const extStartIconSlot = byId('extStartIconSlot');
+            const extEndIconSlot = byId('extEndIconSlot');
+            const extUrls = { youtube: '', vimeo: '', pinterest: '' };
 
-        function updateLocalEstimation() {
-            if (!videoDuration) return;
-            const s = parseFloat(rangeStart.value) || 0;
-            const e = parseFloat(rangeEnd.value) || 0.1;
-            const dur = Math.max(0.1, e - s);
-            const fps = parseInt(fpsSelect.value, 10);
-            const q = parseInt(qualitySlider.value, 10);
-            const maxW = parseInt(widthSelect.value, 10);
-            const origW = videoPlayer.videoWidth || 640;
-            const origH = videoPlayer.videoHeight || 360;
-            const outW = (maxW > 0 && origW > maxW) ? maxW : origW;
-            const outH = Math.round((origH / origW) * outW);
-            const frames = Math.max(1, Math.round(dur * fps)) + (coverFrameTime !== null && coverMode === 'preroll' ? 1 : 0);
-            const estBytes = frames * (outW * outH) * 0.14 * (0.25 + (q / 100) * 0.85);
-            estimatedFrames.textContent = `~${frames} fotogrammi (${outW}×${outH} px)`;
-            estimatedSize.textContent = '~' + formatBytes(estBytes);
-        }
+            tabButtons.forEach(btn => {
+                on(btn, 'click', () => {
+                    const target = btn.dataset.tab;
+                    activeTab = target;
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
 
-        // Gestione Frame di Cover (Frame 0)
-        function resetCoverFrame() {
-            coverFrameTime = null;
-            coverFrameDataUrl = null;
-            coverActiveState.classList.add('hidden');
-            coverEmptyState.classList.remove('hidden');
-            updateLocalEstimation();
-        }
-
-        captureCoverBtn.addEventListener('click', () => {
-            if (!videoDuration) return;
-            const vw = videoPlayer.videoWidth || 640;
-            const vh = videoPlayer.videoHeight || 360;
-            captureCanvas.width = vw;
-            captureCanvas.height = vh;
-            ctx.drawImage(videoPlayer, 0, 0, vw, vh);
-            coverFrameTime = videoPlayer.currentTime;
-            coverFrameDataUrl = captureCanvas.toDataURL('image/png');
-            coverThumbImg.src = coverFrameDataUrl;
-            coverTimeLabel.textContent = formatClock(coverFrameTime, true);
-            coverEmptyState.classList.add('hidden');
-            coverActiveState.classList.remove('hidden');
-            showToast('Frame di cover impostato');
-            updateLocalEstimation();
-        });
-
-        removeCoverBtn.addEventListener('click', () => {
-            resetCoverFrame();
-            showToast('Frame di cover rimosso');
-        });
-
-        exportCoverPngBtn.addEventListener('click', () => {
-            if (!coverFrameDataUrl) return;
-            const a = document.createElement('a');
-            a.href = coverFrameDataUrl;
-            a.download = 'vinzgif_cover.png';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        });
-
-        coverModeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                coverMode = btn.dataset.coverMode;
-                coverModeBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                coverDurationWrap.classList.toggle('hidden', coverMode !== 'preroll');
-                updateLocalEstimation();
+                    if (target === 'local') {
+                        if (panelLocal) panelLocal.classList.remove('hidden');
+                        if (panelExternal) panelExternal.classList.add('hidden');
+                    } else {
+                        if (panelLocal) panelLocal.classList.add('hidden');
+                        if (panelExternal) panelExternal.classList.remove('hidden');
+                        const meta = PLATFORM_META[target];
+                        if (extUrlLabel) extUrlLabel.textContent = meta.label;
+                        if (extUrlInput) {
+                            extUrlInput.placeholder = meta.placeholder;
+                            extUrlInput.value = extUrls[target] || '';
+                        }
+                        if (extUrlHint) extUrlHint.textContent = meta.hint;
+                        if (extStartIconSlot) extStartIconSlot.innerHTML = PLATFORM_ICONS[target];
+                        if (extEndIconSlot) extEndIconSlot.innerHTML = PLATFORM_ICONS[target];
+                        renderExternalEmbed(target, extUrls[target]);
+                        updateExternalCommandsAndEstimate();
+                    }
+                });
             });
-        });
 
-        coverDurationSlider.addEventListener('input', () => {
-            coverDurationLabel.textContent = parseFloat(coverDurationSlider.value).toFixed(1) + 's';
-        });
+            /* =========================================================
+               SEZIONE 01: FILE LOCALE (gif.js + Cover Frame 0)
+               ========================================================= */
+            const dropZone = byId('dropZone');
+            const fileInput = byId('fileInput');
+            const browseBtn = byId('browseBtn');
+            const localWorkspace = byId('localWorkspace');
+            const loadedFileName = byId('loadedFileName');
+            const changeFileBtn = byId('changeFileBtn');
+            const videoPlayer = byId('videoPlayer');
 
-        // Web Worker inline Blob per gif.js
-        async function createWorkerBlobUrl() {
-            const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-            const code = await resp.text();
-            return URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
-        }
+            const rangeStart = byId('rangeStart');
+            const rangeEnd = byId('rangeEnd');
+            const inputStart = byId('inputStart');
+            const inputEnd = byId('inputEnd');
+            const localActiveBar = byId('localActiveBar');
+            const localLabelI = byId('localLabelI');
+            const localLabelF = byId('localLabelF');
+            const localStartTimeLabel = byId('localStartTimeLabel');
+            const localEndTimeLabel = byId('localEndTimeLabel');
+            const localStartCanvas = byId('localStartCanvas');
+            const localStartPh = byId('localStartPh');
+            const localEndCanvas = byId('localEndCanvas');
+            const localEndPh = byId('localEndPh');
+            const setStartHereBtn = byId('setStartHereBtn');
+            const setEndHereBtn = byId('setEndHereBtn');
+            const previewSelectionBtn = byId('previewSelectionBtn');
+            const clipDurationBadge = byId('clipDurationBadge');
 
-        function seekVideo(time) {
-            return new Promise((resolve) => {
-                const target = Math.max(0, Math.min(videoDuration, time));
-                if (Math.abs(videoPlayer.currentTime - target) < 0.01) {
-                    resolve();
+            const loopToggle = byId('loopToggle');
+            const loopDesc = byId('loopDesc');
+            const qualitySlider = byId('qualitySlider');
+            const qualityValue = byId('qualityValue');
+            const widthSelect = byId('widthSelect');
+            const fpsSelect = byId('fpsSelect');
+            const estimatedSize = byId('estimatedSize');
+            const estimatedFrames = byId('estimatedFrames');
+
+            const generateBtn = byId('generateBtn');
+            const progressWrap = byId('progressWrap');
+            const progressLabel = byId('progressLabel');
+            const progressPercent = byId('progressPercent');
+            const progressBar = byId('progressBar');
+            const resultWrap = byId('resultWrap');
+            const actualMeta = byId('actualMeta');
+            const resultGifImg = byId('resultGifImg');
+            const downloadGifLink = byId('downloadGifLink');
+
+            const captureCanvas = byId('captureCanvas');
+            const ctx = captureCanvas ? captureCanvas.getContext('2d', { willReadFrequently: true }) : null;
+
+            // Controlli Frame di Cover (Frame 0)
+            const captureCoverBtn = byId('captureCoverBtn');
+            const coverEmptyState = byId('coverEmptyState');
+            const coverActiveState = byId('coverActiveState');
+            const coverThumbImg = byId('coverThumbImg');
+            const coverTimeLabel = byId('coverTimeLabel');
+            const exportCoverPngBtn = byId('exportCoverPngBtn');
+            const removeCoverBtn = byId('removeCoverBtn');
+            const coverModeBtns = document.querySelectorAll('.cover-mode-btn');
+            const coverDurationWrap = byId('coverDurationWrap');
+            const coverDurationSlider = byId('coverDurationSlider');
+            const coverDurationLabel = byId('coverDurationLabel');
+
+            let videoDuration = 0;
+            let currentObjectUrl = null;
+            let previewStopHandler = null;
+            let isGenerating = false;
+
+            // Stato Frame di Cover
+            let coverFrameTime = null;
+            let coverFrameDataUrl = null;
+            let coverMode = 'preroll'; // 'preroll' | 'offset'
+
+            on(browseBtn, 'click', (e) => {
+                e.stopPropagation();
+                if (fileInput) fileInput.click();
+            });
+            on(dropZone, 'click', () => { if (fileInput) fileInput.click(); });
+            on(changeFileBtn, 'click', () => { if (fileInput) fileInput.click(); });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                on(dropZone, evt, (e) => {
+                    e.preventDefault();
+                    if (dropZone) dropZone.classList.add('drop-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                on(dropZone, evt, (e) => {
+                    e.preventDefault();
+                    if (dropZone) dropZone.classList.remove('drop-active');
+                });
+            });
+            on(dropZone, 'drop', (e) => {
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) loadVideoFile(file);
+            });
+            on(fileInput, 'change', (e) => {
+                const file = e.target && e.target.files && e.target.files[0];
+                if (file) loadVideoFile(file);
+            });
+
+            function loadVideoFile(file) {
+                if (!file.type.startsWith('video/')) {
+                    showToast('Seleziona un file video valido');
                     return;
                 }
-                const onSeeked = () => {
-                    videoPlayer.removeEventListener('seeked', onSeeked);
-                    resolve();
+                if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = URL.createObjectURL(file);
+                if (loadedFileName) loadedFileName.textContent = file.name;
+                if (resultWrap) resultWrap.classList.add('hidden');
+                resetCoverFrame();
+
+                if (!videoPlayer) return;
+                videoPlayer.src = currentObjectUrl;
+                videoPlayer.load();
+                videoPlayer.onloadedmetadata = () => {
+                    videoDuration = Math.max(0.2, videoPlayer.duration || 1);
+                    if (rangeStart) rangeStart.max = videoDuration;
+                    if (rangeEnd) rangeEnd.max = videoDuration;
+                    if (inputStart) inputStart.max = videoDuration;
+                    if (inputEnd) inputEnd.max = videoDuration;
+
+                    const defaultEnd = Math.min(videoDuration, 5);
+                    setRangeValues(0, defaultEnd);
+                    if (dropZone) dropZone.classList.add('hidden');
+                    if (localWorkspace) localWorkspace.classList.remove('hidden');
+                    updateLocalEstimation();
+                    scheduleLocalThumbCapture('both');
                 };
-                videoPlayer.addEventListener('seeked', onSeeked);
-                videoPlayer.currentTime = target;
+            }
+
+            let thumbTimer = null;
+            let thumbBusy = false;
+            let pendingThumbWhich = null;
+
+            function scheduleLocalThumbCapture(which) {
+                pendingThumbWhich = (pendingThumbWhich && pendingThumbWhich !== which) ? 'both' : which;
+                clearTimeout(thumbTimer);
+                thumbTimer = setTimeout(processLocalThumbCapture, 120);
+            }
+
+            async function processLocalThumbCapture() {
+                if (thumbBusy || !videoDuration || isGenerating || !pendingThumbWhich || !videoPlayer) return;
+                const which = pendingThumbWhich;
+                pendingThumbWhich = null;
+                thumbBusy = true;
+
+                const prevTime = videoPlayer.currentTime;
+                const wasPaused = videoPlayer.paused;
+                if (!wasPaused) videoPlayer.pause();
+
+                try {
+                    const vw = videoPlayer.videoWidth || 320;
+                    const vh = videoPlayer.videoHeight || 180;
+                    const tw = 320;
+                    const th = Math.round((vh / vw) * tw);
+
+                    if ((which === 'start' || which === 'both') && localStartCanvas) {
+                        await seekVideo(parseFloat(rangeStart.value) || 0);
+                        localStartCanvas.width = tw;
+                        localStartCanvas.height = th;
+                        localStartCanvas.getContext('2d').drawImage(videoPlayer, 0, 0, tw, th);
+                        localStartCanvas.classList.remove('hidden');
+                        if (localStartPh) localStartPh.classList.add('hidden');
+                    }
+                    if ((which === 'end' || which === 'both') && localEndCanvas) {
+                        await seekVideo(parseFloat(rangeEnd.value) || videoDuration);
+                        localEndCanvas.width = tw;
+                        localEndCanvas.height = th;
+                        localEndCanvas.getContext('2d').drawImage(videoPlayer, 0, 0, tw, th);
+                        localEndCanvas.classList.remove('hidden');
+                        if (localEndPh) localEndPh.classList.add('hidden');
+                    }
+
+                    await seekVideo(prevTime);
+                    if (!wasPaused) videoPlayer.play();
+                } catch (e) {
+                    console.warn('Anteprima frame non disponibile:', e);
+                } finally {
+                    thumbBusy = false;
+                    if (pendingThumbWhich) processLocalThumbCapture();
+                }
+            }
+
+            function setRangeValues(start, end) {
+                start = Math.max(0, Math.min(start, videoDuration - 0.1));
+                end = Math.max(start + 0.1, Math.min(end, videoDuration));
+                if (rangeStart) rangeStart.value = start.toFixed(1);
+                if (inputStart) inputStart.value = start.toFixed(1);
+                if (rangeEnd) rangeEnd.value = end.toFixed(1);
+                if (inputEnd) inputEnd.value = end.toFixed(1);
+                if (clipDurationBadge) clipDurationBadge.textContent = `Durata: ${(end - start).toFixed(1)}s`;
+                if (localStartTimeLabel) localStartTimeLabel.textContent = formatClock(start, true);
+                if (localEndTimeLabel) localEndTimeLabel.textContent = formatClock(end, true);
+
+                const pStart = (start / videoDuration) * 100;
+                const pEnd = (end / videoDuration) * 100;
+                if (localActiveBar) {
+                    localActiveBar.style.left = pStart + '%';
+                    localActiveBar.style.width = Math.max(0.5, pEnd - pStart) + '%';
+                }
+                if (localLabelI) localLabelI.style.left = pStart + '%';
+                if (localLabelF) localLabelF.style.left = pEnd + '%';
+
+                updateLocalEstimation();
+            }
+
+            on(rangeStart, 'input', () => {
+                setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1);
+                scheduleLocalThumbCapture('start');
             });
-        }
+            on(rangeEnd, 'input', () => {
+                setRangeValues(parseFloat(rangeStart.value) || 0, parseFloat(rangeEnd.value) || 0.1);
+                scheduleLocalThumbCapture('end');
+            });
+            on(inputStart, 'change', () => {
+                setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1);
+                scheduleLocalThumbCapture('start');
+            });
+            on(inputEnd, 'change', () => {
+                setRangeValues(parseFloat(inputStart.value) || 0, parseFloat(inputEnd.value) || 0.1);
+                scheduleLocalThumbCapture('end');
+            });
 
-        generateBtn.addEventListener('click', async () => {
-            if (isGenerating || !videoDuration) return;
-            isGenerating = true;
-            generateBtn.disabled = true;
-            generateBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            resultWrap.classList.add('hidden');
-            progressWrap.classList.remove('hidden');
-            progressBar.style.width = '0%';
-            progressPercent.textContent = '0%';
-            progressLabel.textContent = 'Preparazione...';
+            on(setStartHereBtn, 'click', () => {
+                if (!videoDuration || !videoPlayer) return;
+                setRangeValues(videoPlayer.currentTime, Math.max(videoPlayer.currentTime + 0.1, parseFloat(rangeEnd.value)));
+                scheduleLocalThumbCapture('start');
+            });
+            on(setEndHereBtn, 'click', () => {
+                if (!videoDuration || !videoPlayer) return;
+                setRangeValues(Math.min(parseFloat(rangeStart.value), videoPlayer.currentTime - 0.1), videoPlayer.currentTime);
+                scheduleLocalThumbCapture('end');
+            });
 
-            try {
-                videoPlayer.pause();
-                const start = parseFloat(rangeStart.value) || 0;
-                const end = parseFloat(rangeEnd.value) || videoDuration;
+            on(previewSelectionBtn, 'click', () => {
+                if (!videoDuration || !videoPlayer) return;
+                const s = parseFloat(rangeStart.value) || 0;
+                const e = parseFloat(rangeEnd.value) || videoDuration;
+                if (previewStopHandler) {
+                    videoPlayer.removeEventListener('timeupdate', previewStopHandler);
+                }
+                videoPlayer.currentTime = s;
+                videoPlayer.play();
+                previewStopHandler = () => {
+                    if (videoPlayer.currentTime >= e) {
+                        videoPlayer.pause();
+                        videoPlayer.removeEventListener('timeupdate', previewStopHandler);
+                    }
+                };
+                videoPlayer.addEventListener('timeupdate', previewStopHandler);
+            });
+
+            on(loopToggle, 'change', () => {
+                if (loopDesc) loopDesc.textContent = loopToggle.checked ? 'Infinito (-loop 0)' : 'Singolo (-loop -1)';
+            });
+            on(qualitySlider, 'input', () => {
+                if (qualityValue) qualityValue.textContent = qualitySlider.value + '%';
+                updateLocalEstimation();
+            });
+            on(widthSelect, 'change', updateLocalEstimation);
+            on(fpsSelect, 'change', updateLocalEstimation);
+
+            function updateLocalEstimation() {
+                if (!videoDuration || !videoPlayer) return;
+                const s = parseFloat(rangeStart.value) || 0;
+                const e = parseFloat(rangeEnd.value) || 0.1;
+                const dur = Math.max(0.1, e - s);
                 const fps = parseInt(fpsSelect.value, 10);
-                const delay = Math.round(1000 / fps);
-                const qualityVal = parseInt(qualitySlider.value, 10);
-                const gifJsQuality = Math.max(1, Math.round(30 - (qualityVal / 100) * 29));
+                const q = parseInt(qualitySlider.value, 10);
                 const maxW = parseInt(widthSelect.value, 10);
                 const origW = videoPlayer.videoWidth || 640;
                 const origH = videoPlayer.videoHeight || 360;
                 const outW = (maxW > 0 && origW > maxW) ? maxW : origW;
                 const outH = Math.round((origH / origW) * outW);
+                const frames = Math.max(1, Math.round(dur * fps)) + (coverFrameTime !== null && coverMode === 'preroll' ? 1 : 0);
+                const estBytes = frames * (outW * outH) * 0.14 * (0.25 + (q / 100) * 0.85);
+                if (estimatedFrames) estimatedFrames.textContent = `~${frames} fotogrammi (${outW}×${outH} px)`;
+                if (estimatedSize) estimatedSize.textContent = '~' + formatBytes(estBytes);
+            }
 
-                captureCanvas.width = outW;
-                captureCanvas.height = outH;
+            // Gestione Frame di Cover (Frame 0)
+            function resetCoverFrame() {
+                coverFrameTime = null;
+                coverFrameDataUrl = null;
+                if (coverActiveState) coverActiveState.classList.add('hidden');
+                if (coverEmptyState) coverEmptyState.classList.remove('hidden');
+                updateLocalEstimation();
+            }
 
-                const workerScript = await createWorkerBlobUrl();
-                const gif = new GIF({
-                    workers: 2,
-                    quality: gifJsQuality,
-                    width: outW,
-                    height: outH,
-                    repeat: loopToggle.checked ? 0 : -1,
-                    workerScript
+            on(captureCoverBtn, 'click', () => {
+                if (!videoDuration || !videoPlayer || !captureCanvas || !ctx) return;
+                const vw = videoPlayer.videoWidth || 640;
+                const vh = videoPlayer.videoHeight || 360;
+                captureCanvas.width = vw;
+                captureCanvas.height = vh;
+                ctx.drawImage(videoPlayer, 0, 0, vw, vh);
+                coverFrameTime = videoPlayer.currentTime;
+                coverFrameDataUrl = captureCanvas.toDataURL('image/png');
+                if (coverThumbImg) coverThumbImg.src = coverFrameDataUrl;
+                if (coverTimeLabel) coverTimeLabel.textContent = formatClock(coverFrameTime, true);
+                if (coverEmptyState) coverEmptyState.classList.add('hidden');
+                if (coverActiveState) coverActiveState.classList.remove('hidden');
+                showToast('Frame di cover impostato');
+                updateLocalEstimation();
+            });
+
+            on(removeCoverBtn, 'click', () => {
+                resetCoverFrame();
+                showToast('Frame di cover rimosso');
+            });
+
+            on(exportCoverPngBtn, 'click', () => {
+                if (!coverFrameDataUrl) return;
+                const a = document.createElement('a');
+                a.href = coverFrameDataUrl;
+                a.download = 'vinzgif_cover.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+
+            coverModeBtns.forEach(btn => {
+                on(btn, 'click', () => {
+                    coverMode = btn.dataset.coverMode;
+                    coverModeBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (coverDurationWrap) coverDurationWrap.classList.toggle('hidden', coverMode !== 'preroll');
+                    updateLocalEstimation();
                 });
+            });
 
-                const frameTimes = [];
-                for (let t = start; t < end; t += 1 / fps) {
-                    frameTimes.push(t);
-                }
-                if (frameTimes.length === 0) frameTimes.push(start);
+            on(coverDurationSlider, 'input', () => {
+                if (coverDurationLabel) coverDurationLabel.textContent = parseFloat(coverDurationSlider.value).toFixed(1) + 's';
+            });
 
-                // Applica modalità Riordino circolare (Start offset) se cover impostata
-                let orderedTimes = frameTimes.slice();
-                if (coverFrameTime !== null && coverMode === 'offset') {
-                    let closestIdx = 0;
-                    let bestDiff = Infinity;
-                    for (let i = 0; i < frameTimes.length; i++) {
-                        const d = Math.abs(frameTimes[i] - coverFrameTime);
-                        if (d < bestDiff) {
-                            bestDiff = d;
-                            closestIdx = i;
-                        }
+            // Web Worker inline Blob per gif.js
+            async function createWorkerBlobUrl() {
+                const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+                const code = await resp.text();
+                return URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+            }
+
+            function seekVideo(time) {
+                return new Promise((resolve) => {
+                    const target = Math.max(0, Math.min(videoDuration, time));
+                    if (!videoPlayer || Math.abs(videoPlayer.currentTime - target) < 0.01) {
+                        resolve();
+                        return;
                     }
-                    orderedTimes = frameTimes.slice(closestIdx).concat(frameTimes.slice(0, closestIdx));
-                }
-
-                // Se modalità Pre-roll, inserisci cover come Frame 0
-                if (coverFrameTime !== null && coverMode === 'preroll') {
-                    progressLabel.textContent = 'Inserimento cover (Frame 0)...';
-                    await seekVideo(coverFrameTime);
-                    ctx.drawImage(videoPlayer, 0, 0, outW, outH);
-                    const coverDelayMs = Math.round(parseFloat(coverDurationSlider.value) * 1000);
-                    gif.addFrame(ctx, { copy: true, delay: coverDelayMs });
-                }
-
-                progressLabel.textContent = 'Cattura fotogrammi...';
-                for (let i = 0; i < orderedTimes.length; i++) {
-                    await seekVideo(orderedTimes[i]);
-                    ctx.drawImage(videoPlayer, 0, 0, outW, outH);
-                    gif.addFrame(ctx, { copy: true, delay });
-                    const pct = Math.round(((i + 1) / orderedTimes.length) * 50);
-                    progressBar.style.width = pct + '%';
-                    progressPercent.textContent = pct + '%';
-                }
-
-                progressLabel.textContent = 'Codifica GIF...';
-                gif.on('progress', (p) => {
-                    const pct = 50 + Math.round(p * 50);
-                    progressBar.style.width = pct + '%';
-                    progressPercent.textContent = pct + '%';
+                    const onSeeked = () => {
+                        videoPlayer.removeEventListener('seeked', onSeeked);
+                        resolve();
+                    };
+                    videoPlayer.addEventListener('seeked', onSeeked);
+                    videoPlayer.currentTime = target;
                 });
+            }
 
-                gif.on('finished', (blob) => {
-                    URL.revokeObjectURL(workerScript);
-                    const url = URL.createObjectURL(blob);
-                    resultGifImg.src = url;
-                    downloadGifLink.href = url;
-                    actualMeta.textContent = `${formatBytes(blob.size)} · ${outW}×${outH} px`;
-                    progressWrap.classList.add('hidden');
-                    resultWrap.classList.remove('hidden');
+            on(generateBtn, 'click', async () => {
+                if (isGenerating || !videoDuration || !videoPlayer || !captureCanvas || !ctx) return;
+                isGenerating = true;
+                generateBtn.disabled = true;
+                generateBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                if (resultWrap) resultWrap.classList.add('hidden');
+                if (progressWrap) progressWrap.classList.remove('hidden');
+                if (progressBar) progressBar.style.width = '0%';
+                if (progressPercent) progressPercent.textContent = '0%';
+                if (progressLabel) progressLabel.textContent = 'Preparazione...';
+
+                try {
+                    videoPlayer.pause();
+                    const start = parseFloat(rangeStart.value) || 0;
+                    const end = parseFloat(rangeEnd.value) || videoDuration;
+                    const fps = parseInt(fpsSelect.value, 10);
+                    const delay = Math.round(1000 / fps);
+                    const qualityVal = parseInt(qualitySlider.value, 10);
+                    const gifJsQuality = Math.max(1, Math.round(30 - (qualityVal / 100) * 29));
+                    const maxW = parseInt(widthSelect.value, 10);
+                    const origW = videoPlayer.videoWidth || 640;
+                    const origH = videoPlayer.videoHeight || 360;
+                    const outW = (maxW > 0 && origW > maxW) ? maxW : origW;
+                    const outH = Math.round((origH / origW) * outW);
+
+                    captureCanvas.width = outW;
+                    captureCanvas.height = outH;
+
+                    const workerScript = await createWorkerBlobUrl();
+                    const gif = new GIF({
+                        workers: 2,
+                        quality: gifJsQuality,
+                        width: outW,
+                        height: outH,
+                        repeat: loopToggle.checked ? 0 : -1,
+                        workerScript
+                    });
+
+                    const frameTimes = [];
+                    for (let t = start; t < end; t += 1 / fps) {
+                        frameTimes.push(t);
+                    }
+                    if (frameTimes.length === 0) frameTimes.push(start);
+
+                    // Applica modalità Riordino circolare (Start offset) se cover impostata
+                    let orderedTimes = frameTimes.slice();
+                    if (coverFrameTime !== null && coverMode === 'offset') {
+                        let closestIdx = 0;
+                        let bestDiff = Infinity;
+                        for (let i = 0; i < frameTimes.length; i++) {
+                            const d = Math.abs(frameTimes[i] - coverFrameTime);
+                            if (d < bestDiff) {
+                                bestDiff = d;
+                                closestIdx = i;
+                            }
+                        }
+                        orderedTimes = frameTimes.slice(closestIdx).concat(frameTimes.slice(0, closestIdx));
+                    }
+
+                    // Se modalità Pre-roll, inserisci cover come Frame 0
+                    if (coverFrameTime !== null && coverMode === 'preroll') {
+                        if (progressLabel) progressLabel.textContent = 'Inserimento cover (Frame 0)...';
+                        await seekVideo(coverFrameTime);
+                        ctx.drawImage(videoPlayer, 0, 0, outW, outH);
+                        const coverDelayMs = Math.round(parseFloat(coverDurationSlider.value) * 1000);
+                        gif.addFrame(ctx, { copy: true, delay: coverDelayMs });
+                    }
+
+                    if (progressLabel) progressLabel.textContent = 'Cattura fotogrammi...';
+                    for (let i = 0; i < orderedTimes.length; i++) {
+                        await seekVideo(orderedTimes[i]);
+                        ctx.drawImage(videoPlayer, 0, 0, outW, outH);
+                        gif.addFrame(ctx, { copy: true, delay });
+                        const pct = Math.round(((i + 1) / orderedTimes.length) * 50);
+                        if (progressBar) progressBar.style.width = pct + '%';
+                        if (progressPercent) progressPercent.textContent = pct + '%';
+                    }
+
+                    if (progressLabel) progressLabel.textContent = 'Codifica GIF...';
+                    gif.on('progress', (p) => {
+                        const pct = 50 + Math.round(p * 50);
+                        if (progressBar) progressBar.style.width = pct + '%';
+                        if (progressPercent) progressPercent.textContent = pct + '%';
+                    });
+
+                    gif.on('finished', (blob) => {
+                        URL.revokeObjectURL(workerScript);
+                        const url = URL.createObjectURL(blob);
+                        if (resultGifImg) resultGifImg.src = url;
+                        if (downloadGifLink) downloadGifLink.href = url;
+                        if (actualMeta) actualMeta.textContent = `${formatBytes(blob.size)} · ${outW}×${outH} px`;
+                        if (progressWrap) progressWrap.classList.add('hidden');
+                        if (resultWrap) resultWrap.classList.remove('hidden');
+                        isGenerating = false;
+                        generateBtn.disabled = false;
+                        generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        showToast('GIF generata con successo');
+                    });
+
+                    gif.render();
+                } catch (err) {
+                    console.error(err);
+                    showToast('Errore durante la generazione della GIF');
                     isGenerating = false;
                     generateBtn.disabled = false;
                     generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                    showToast('GIF generata con successo');
-                });
-
-                gif.render();
-            } catch (err) {
-                console.error(err);
-                showToast('Errore durante la generazione della GIF');
-                isGenerating = false;
-                generateBtn.disabled = false;
-                generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                progressWrap.classList.add('hidden');
-            }
-        });
-
-        /* =========================================================
-           SEZIONI 02, 03, 04: YOUTUBE / VIMEO / PINTEREST
-           ========================================================= */
-        const extLoadBtn = document.getElementById('extLoadBtn');
-        const extStart = document.getElementById('extStart');
-        const extEnd = document.getElementById('extEnd');
-        const extRangeStart = document.getElementById('extRangeStart');
-        const extRangeEnd = document.getElementById('extRangeEnd');
-        const extActiveBar = document.getElementById('extActiveBar');
-        const extLabelI = document.getElementById('extLabelI');
-        const extLabelF = document.getElementById('extLabelF');
-        const extStartTimeLabel = document.getElementById('extStartTimeLabel');
-        const extEndTimeLabel = document.getElementById('extEndTimeLabel');
-        const extStartThumbBadge = document.getElementById('extStartThumbBadge');
-        const extEndThumbBadge = document.getElementById('extEndThumbBadge');
-        const extDurationBadge = document.getElementById('extDurationBadge');
-        const extLoopToggle = document.getElementById('extLoopToggle');
-        const extLoopDesc = document.getElementById('extLoopDesc');
-        const extQualitySlider = document.getElementById('extQualitySlider');
-        const extQualityValue = document.getElementById('extQualityValue');
-        const extWidthSelect = document.getElementById('extWidthSelect');
-        const extFpsSelect = document.getElementById('extFpsSelect');
-        const extEstimatedSize = document.getElementById('extEstimatedSize');
-        const extEstimatedFrames = document.getElementById('extEstimatedFrames');
-        const fmtBtns = document.querySelectorAll('.fmt-btn');
-        const extSingleCopyBtn = document.getElementById('extSingleCopyBtn');
-        const toggleCmdDrawerBtn = document.getElementById('toggleCmdDrawerBtn');
-        const cmdDrawer = document.getElementById('cmdDrawer');
-        const extActiveCmd = document.getElementById('extActiveCmd');
-
-        let extExportFormat = 'mp4'; // 'mp4' | 'gif'
-        let extLastMp4Cmd = '';
-        let extLastGifCmd = '';
-        let extMaxSlider = 300;
-
-        function parseYouTubeId(url) {
-            const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-            return m ? m[1] : null;
-        }
-        function parseVimeoId(url) {
-            const m = url.match(/(?:vimeo\.com\/(?:video\/)?)(\d+)/);
-            return m ? m[1] : null;
-        }
-        function parsePinterestId(url) {
-            const m = url.match(/(?:[a-z]{2}\.)?pinterest\.[a-z.]+\/pin\/(?:[^/]+\/)?(\d+)/i) || url.match(/\/pin\/(\d+)/i);
-            return m ? m[1] : null;
-        }
-
-        function resetExtEmbedPlaceholder() {
-            extEmbedContainer.innerHTML = `
-                <div class="text-center px-6">
-                    <p class="font-serif text-2xl text-cream/80">Anteprima video</p>
-                    <p class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Incolla un link qui sopra e premi Carica</p>
-                </div>`;
-        }
-
-        function seekExternalPlayer(seconds) {
-            const target = Math.max(0, Math.floor(Number(seconds) || 0));
-            const iframe = extEmbedContainer.querySelector('iframe');
-            if (!iframe) return;
-
-            if (activeTab === 'youtube') {
-                const url = extUrls.youtube;
-                const id = parseYouTubeId(url);
-                if (!id) return;
-                // Prova postMessage (YouTube IFrame JS API)
-                try {
-                    iframe.contentWindow.postMessage(JSON.stringify({
-                        event: 'command',
-                        func: 'seekTo',
-                        args: [target, true]
-                    }), '*');
-                } catch (err) {
-                    const end = Math.max(target + 1, Math.floor(parseFloat(extEnd.value) || target + 5));
-                    iframe.src = `https://www.youtube.com/embed/${id}?start=${target}&end=${end}&rel=0&enablejsapi=1`;
+                    if (progressWrap) progressWrap.classList.add('hidden');
                 }
-            } else if (activeTab === 'vimeo') {
-                const id = parseVimeoId(extUrls.vimeo);
-                if (!id) return;
-                iframe.src = `https://player.vimeo.com/video/${id}#t=${target}s`;
-            }
-        }
+            });
 
-        function renderExternalEmbed(platform, url) {
-            if (!url) {
-                resetExtEmbedPlaceholder();
-                return;
-            }
-            const start = Math.max(0, Math.floor(parseFloat(extStart.value) || 0));
-            const end = Math.max(start + 1, Math.floor(parseFloat(extEnd.value) || 5));
+            /* =========================================================
+               SEZIONI 02, 03, 04: YOUTUBE / VIMEO / PINTEREST
+               ========================================================= */
+            const extLoadBtn = byId('extLoadBtn');
+            const extStart = byId('extStart');
+            const extEnd = byId('extEnd');
+            const extRangeStart = byId('extRangeStart');
+            const extRangeEnd = byId('extRangeEnd');
+            const extActiveBar = byId('extActiveBar');
+            const extLabelI = byId('extLabelI');
+            const extLabelF = byId('extLabelF');
+            const extStartTimeLabel = byId('extStartTimeLabel');
+            const extEndTimeLabel = byId('extEndTimeLabel');
+            const extStartThumbBadge = byId('extStartThumbBadge');
+            const extEndThumbBadge = byId('extEndThumbBadge');
+            const extDurationBadge = byId('extDurationBadge');
+            const extLoopToggle = byId('extLoopToggle');
+            const extLoopDesc = byId('extLoopDesc');
+            const extQualitySlider = byId('extQualitySlider');
+            const extQualityValue = byId('extQualityValue');
+            const extWidthSelect = byId('extWidthSelect');
+            const extFpsSelect = byId('extFpsSelect');
+            const extEstimatedSize = byId('extEstimatedSize');
+            const extEstimatedFrames = byId('extEstimatedFrames');
+            const fmtBtns = document.querySelectorAll('.fmt-btn');
+            const extSingleCopyBtn = byId('extSingleCopyBtn');
+            const toggleCmdDrawerBtn = byId('toggleCmdDrawerBtn');
+            const cmdDrawer = byId('cmdDrawer');
+            const extActiveCmd = byId('extActiveCmd');
 
-            if (platform === 'youtube') {
-                const id = parseYouTubeId(url);
-                if (!id) {
-                    showToast('URL YouTube non riconosciuto');
+            let extExportFormat = 'mp4'; // 'mp4' | 'gif'
+            let extLastMp4Cmd = '';
+            let extLastGifCmd = '';
+            let extMaxSlider = 300;
+
+            function parseYouTubeId(url) {
+                if (!url) return null;
+                const m = url.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+                return m ? m[1] : null;
+            }
+            function parseVimeoId(url) {
+                if (!url) return null;
+                const m = url.match(/(?:vimeo\.com\/(?:video\/)?)(\d+)/i);
+                return m ? m[1] : null;
+            }
+            function parsePinterestId(url) {
+                if (!url) return null;
+                const m = url.match(/(?:[a-z]{2}\.)?pinterest\.[a-z.]+\/pin\/(?:[^/]+\/)?(\d+)/i) || url.match(/\/pin\/(\d+)/i);
+                return m ? m[1] : null;
+            }
+
+            function resetExtEmbedPlaceholder() {
+                if (!extEmbedContainer) return;
+                extEmbedContainer.innerHTML = `
+                    <div class="text-center px-6">
+                        <p class="font-serif text-2xl text-cream/80">Anteprima video</p>
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-muted mt-1">Incolla un link qui sopra e premi Carica</p>
+                    </div>`;
+            }
+
+            function seekExternalPlayer(seconds) {
+                const target = Math.max(0, Math.floor(Number(seconds) || 0));
+                if (!extEmbedContainer) return;
+                const iframe = extEmbedContainer.querySelector('iframe');
+                if (!iframe) return;
+
+                if (activeTab === 'youtube') {
+                    const id = parseYouTubeId(extUrls.youtube);
+                    if (!id) return;
+                    try {
+                        iframe.contentWindow.postMessage(JSON.stringify({
+                            event: 'command',
+                            func: 'seekTo',
+                            args: [target, true]
+                        }), '*');
+                    } catch (err) {
+                        const end = Math.max(target + 1, Math.floor(parseFloat(extEnd.value) || target + 5));
+                        iframe.src = `https://www.youtube.com/embed/${id}?start=${target}&end=${end}&rel=0&enablejsapi=1`;
+                    }
+                } else if (activeTab === 'vimeo') {
+                    const id = parseVimeoId(extUrls.vimeo);
+                    if (!id) return;
+                    iframe.src = `https://player.vimeo.com/video/${id}#t=${target}s`;
+                }
+            }
+
+            function renderExternalEmbed(platform, url) {
+                if (!extEmbedContainer) return;
+                if (!url) {
+                    resetExtEmbedPlaceholder();
                     return;
                 }
-                extEmbedContainer.innerHTML = `<iframe id="ytPreviewIframe" class="w-full h-full" src="https://www.youtube.com/embed/${id}?start=${start}&end=${end}&rel=0&enablejsapi=1" title="Anteprima YouTube" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            } else if (platform === 'vimeo') {
-                const id = parseVimeoId(url);
-                if (!id) {
-                    showToast('URL Vimeo non riconosciuto');
-                    return;
-                }
-                extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${id}#t=${start}s" title="Anteprima Vimeo" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-            } else if (platform === 'pinterest') {
-                const id = parsePinterestId(url);
-                if (id) {
-                    extEmbedContainer.innerHTML = `
-                        <div class="relative w-full h-full bg-paper flex items-center justify-center">
-                            <div id="pinFallbackCard" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 py-8 bg-paper z-0">
+                const start = Math.max(0, Math.floor(parseFloat(extStart ? extStart.value : 0) || 0));
+                const end = Math.max(start + 1, Math.floor(parseFloat(extEnd ? extEnd.value : 5) || 5));
+
+                if (platform === 'youtube') {
+                    const id = parseYouTubeId(url);
+                    if (!id) {
+                        showToast('URL YouTube non riconosciuto');
+                        return;
+                    }
+                    extEmbedContainer.innerHTML = `<iframe id="ytPreviewIframe" class="w-full h-full" src="https://www.youtube.com/embed/${id}?start=${start}&end=${end}&rel=0&enablejsapi=1" title="Anteprima YouTube" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else if (platform === 'vimeo') {
+                    const id = parseVimeoId(url);
+                    if (!id) {
+                        showToast('URL Vimeo non riconosciuto');
+                        return;
+                    }
+                    extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${id}#t=${start}s" title="Anteprima Vimeo" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+                } else if (platform === 'pinterest') {
+                    const id = parsePinterestId(url);
+                    const safeUrl = url.replace(/"/g, '&quot;');
+                    if (id) {
+                        extEmbedContainer.innerHTML = `
+                            <div class="relative w-full h-full bg-paper flex items-center justify-center">
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 py-8 bg-paper z-0">
+                                    <span class="text-cream/70 mb-3">${PLATFORM_ICONS.pinterest}</span>
+                                    <p class="text-[10px] uppercase tracking-[0.24em] text-accent font-semibold mb-1">Pin ID ${id}</p>
+                                    <p class="font-serif text-2xl sm:text-3xl text-cream mb-2">Anteprima Pinterest</p>
+                                    <p class="text-xs text-muted max-w-md mb-5 leading-relaxed">
+                                        I browser o le estensioni anti-tracking spesso bloccano l'embed esterno di Pinterest. Puoi comunque impostare il taglio qui sotto e copiare il comando.
+                                    </p>
+                                    <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="rule-all border-accent bg-accent/15 hover:bg-accent text-cream text-[10px] uppercase tracking-[0.22em] font-semibold px-5 py-2.5 transition-colors">
+                                        Apri su Pinterest &nearr;
+                                    </a>
+                                </div>
+                                <iframe class="relative z-10 w-full h-full bg-transparent" src="https://assets.pinterest.com/ext/embed.html?id=${id}" title="Anteprima Pinterest" frameborder="0" scrolling="no" loading="lazy"></iframe>
+                            </div>`;
+                    } else {
+                        extEmbedContainer.innerHTML = `
+                            <div class="w-full h-full bg-paper flex flex-col items-center justify-center text-center px-6 py-8">
                                 <span class="text-cream/70 mb-3">${PLATFORM_ICONS.pinterest}</span>
-                                <p class="text-[10px] uppercase tracking-[0.24em] text-accent font-semibold mb-1">Pin ID ${id}</p>
-                                <p class="font-serif text-2xl sm:text-3xl text-cream mb-2">Anteprima Pinterest</p>
-                                <p class="text-xs text-muted max-w-md mb-5 leading-relaxed">
-                                    I browser o le estensioni anti-tracking spesso bloccano l'embed esterno di Pinterest. Puoi comunque impostare il taglio qui sotto e copiare il comando.
-                                </p>
-                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="rule-all border-accent bg-accent/15 hover:bg-accent text-cream text-[10px] uppercase tracking-[0.22em] font-semibold px-5 py-2.5 transition-colors">
+                                <p class="font-serif text-2xl text-cream mb-2">Link Pinterest pronto</p>
+                                <p class="text-xs text-muted max-w-md mb-5">Anteprima non disponibile per URL brevi; usa il pulsante qui sotto per aprire il pin o esportare.</p>
+                                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="rule-all border-accent bg-accent/15 hover:bg-accent text-cream text-[10px] uppercase tracking-[0.22em] font-semibold px-5 py-2.5 transition-colors">
                                     Apri su Pinterest &nearr;
                                 </a>
-                            </div>
-                            <iframe class="relative z-10 w-full h-full bg-transparent" src="https://assets.pinterest.com/ext/embed.html?id=${id}" title="Anteprima Pinterest" frameborder="0" scrolling="no" loading="lazy"></iframe>
-                        </div>`;
-                } else {
-                    extEmbedContainer.innerHTML = `
-                        <div class="w-full h-full bg-paper flex flex-col items-center justify-center text-center px-6 py-8">
-                            <span class="text-cream/70 mb-3">${PLATFORM_ICONS.pinterest}</span>
-                            <p class="font-serif text-2xl text-cream mb-2">Link Pinterest pronto</p>
-                            <p class="text-xs text-muted max-w-md mb-5">Anteprima non disponibile per URL brevi; usa il pulsante qui sotto per aprire il pin o esportare.</p>
-                            <a href="${url}" target="_blank" rel="noopener noreferrer" class="rule-all border-accent bg-accent/15 hover:bg-accent text-cream text-[10px] uppercase tracking-[0.22em] font-semibold px-5 py-2.5 transition-colors">
-                                Apri su Pinterest &nearr;
-                            </a>
-                        </div>`;
+                            </div>`;
+                    }
                 }
             }
-        }
 
-        function syncExtSliderUI(s, e) {
-            if (e > extMaxSlider - 10) {
-                extMaxSlider = Math.ceil((e + 60) / 60) * 60;
-                extRangeStart.max = extMaxSlider;
-                extRangeEnd.max = extMaxSlider;
+            function syncExtSliderUI(s, e) {
+                if (e > extMaxSlider - 10) {
+                    extMaxSlider = Math.ceil((e + 60) / 60) * 60;
+                    if (extRangeStart) extRangeStart.max = extMaxSlider;
+                    if (extRangeEnd) extRangeEnd.max = extMaxSlider;
+                }
+                if (extRangeStart) extRangeStart.value = s;
+                if (extRangeEnd) extRangeEnd.value = e;
+                if (extStart) extStart.value = s;
+                if (extEnd) extEnd.value = e;
+                const sLabel = formatClock(s, false);
+                const eLabel = formatClock(e, false);
+                if (extStartTimeLabel) extStartTimeLabel.textContent = sLabel;
+                if (extEndTimeLabel) extEndTimeLabel.textContent = eLabel;
+                if (extStartThumbBadge) extStartThumbBadge.textContent = sLabel;
+                if (extEndThumbBadge) extEndThumbBadge.textContent = eLabel;
+
+                const pStart = Math.min(100, (s / extMaxSlider) * 100);
+                const pEnd = Math.min(100, (e / extMaxSlider) * 100);
+                if (extActiveBar) {
+                    extActiveBar.style.left = pStart + '%';
+                    extActiveBar.style.width = Math.max(0.5, pEnd - pStart) + '%';
+                }
+                if (extLabelI) extLabelI.style.left = pStart + '%';
+                if (extLabelF) extLabelF.style.left = pEnd + '%';
             }
-            extRangeStart.value = s;
-            extRangeEnd.value = e;
-            extStart.value = s;
-            extEnd.value = e;
-            extStartTimeLabel.textContent = formatClock(s, false);
-            extEndTimeLabel.textContent = formatClock(e, false);
-            extStartThumbBadge.textContent = formatClock(s, false);
-            extEndThumbBadge.textContent = formatClock(e, false);
 
-            const pStart = Math.min(100, (s / extMaxSlider) * 100);
-            const pEnd = Math.min(100, (e / extMaxSlider) * 100);
-            extActiveBar.style.left = pStart + '%';
-            extActiveBar.style.width = Math.max(0.5, pEnd - pStart) + '%';
-            extLabelI.style.left = pStart + '%';
-            extLabelF.style.left = pEnd + '%';
-        }
+            function updateExternalCommandsAndEstimate() {
+                const s = Math.max(0, parseFloat(extStart ? extStart.value : 0) || 0);
+                const e = Math.max(s + 0.5, parseFloat(extEnd ? extEnd.value : 5) || 5);
+                const dur = Math.max(0.5, e - s);
+                if (extDurationBadge) extDurationBadge.textContent = dur.toFixed(1) + 's';
+                syncExtSliderUI(s, e);
 
-        function updateExternalCommandsAndEstimate() {
-            const s = Math.max(0, parseFloat(extStart.value) || 0);
-            const e = Math.max(s + 0.5, parseFloat(extEnd.value) || 5);
-            const dur = Math.max(0.5, e - s);
-            extDurationBadge.textContent = dur.toFixed(1) + 's';
-            syncExtSliderUI(s, e);
+                const fps = parseInt(extFpsSelect ? extFpsSelect.value : 10, 10);
+                const q = parseInt(extQualitySlider ? extQualitySlider.value : 70, 10);
+                const w = parseInt(extWidthSelect ? extWidthSelect.value : 480, 10);
+                const estW = w || 640;
+                const estH = Math.round(estW * 9 / 16);
+                const frames = Math.max(1, Math.round(dur * fps));
+                const bytes = frames * (estW * estH) * 0.14 * (0.25 + (q / 100) * 0.85);
+                if (extEstimatedFrames) extEstimatedFrames.textContent = `~${frames} fotogrammi (${w ? w + ' px largh.' : 'originale'})`;
+                if (extEstimatedSize) extEstimatedSize.textContent = '~' + formatBytes(bytes);
 
-            const fps = parseInt(extFpsSelect.value, 10);
-            const q = parseInt(extQualitySlider.value, 10);
-            const w = parseInt(extWidthSelect.value, 10);
-            const estW = w || 640;
-            const estH = Math.round(estW * 9 / 16);
-            const frames = Math.max(1, Math.round(dur * fps));
-            const bytes = frames * (estW * estH) * 0.14 * (0.25 + (q / 100) * 0.85);
-            extEstimatedFrames.textContent = `~${frames} fotogrammi (${w ? w + ' px largh.' : 'originale'})`;
-            extEstimatedSize.textContent = '~' + formatBytes(bytes);
+                const platform = activeTab === 'local' ? 'youtube' : activeTab;
+                const url = (extUrls[platform] || PLATFORM_META[platform].exampleUrl).replace(/"/g, '\\"');
+                const startTc = formatTimecodeFFmpeg(s);
+                const endTc = formatTimecodeFFmpeg(e);
+                const scaleFilter = w ? `,scale=${w}:-1:flags=lanczos` : '';
+                const maxColors = Math.max(32, Math.min(256, Math.round(32 + (q / 100) * 224)));
+                const loopFlag = (extLoopToggle && extLoopToggle.checked) ? 0 : -1;
 
-            const platform = activeTab === 'local' ? 'youtube' : activeTab;
-            const url = (extUrls[platform] || PLATFORM_META[platform].exampleUrl).replace(/"/g, '\\"');
-            const startTc = formatTimecodeFFmpeg(s);
-            const endTc = formatTimecodeFFmpeg(e);
-            const scaleFilter = w ? `,scale=${w}:-1:flags=lanczos` : '';
-            const maxColors = Math.max(32, Math.min(256, Math.round(32 + (q / 100) * 224)));
-            const loopFlag = extLoopToggle.checked ? 0 : -1;
+                extLastMp4Cmd = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "clip_${platform}.mp4" "${url}"`;
+                extLastGifCmd = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "temp_clip.mp4" "${url}" && ffmpeg -y -i "temp_clip.mp4" -vf "fps=${fps}${scaleFilter},split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} "vinzgif_${platform}.gif" && rm "temp_clip.mp4"`;
 
-            extLastMp4Cmd = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "clip_${platform}.mp4" "${url}"`;
-            extLastGifCmd = `yt-dlp --download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "temp_clip.mp4" "${url}" && ffmpeg -y -i "temp_clip.mp4" -vf "fps=${fps}${scaleFilter},split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} "vinzgif_${platform}.gif" && rm "temp_clip.mp4"`;
-
-            extActiveCmd.textContent = extExportFormat === 'mp4' ? extLastMp4Cmd : extLastGifCmd;
-            extSingleCopyBtn.textContent = extExportFormat === 'mp4' ? 'Copia comando MP4' : 'Copia comando GIF';
-        }
-
-        extLoadBtn.addEventListener('click', () => {
-            if (activeTab === 'local') return;
-            const url = extUrlInput.value.trim();
-            if (!url) {
-                showToast('Incolla un link valido');
-                return;
+                if (extActiveCmd) extActiveCmd.textContent = extExportFormat === 'mp4' ? extLastMp4Cmd : extLastGifCmd;
+                if (extSingleCopyBtn) extSingleCopyBtn.textContent = extExportFormat === 'mp4' ? 'Copia comando MP4' : 'Copia comando GIF';
             }
-            extUrls[activeTab] = url;
-            renderExternalEmbed(activeTab, url);
-            updateExternalCommandsAndEstimate();
-        });
 
-        extRangeStart.addEventListener('input', () => {
-            const s = parseFloat(extRangeStart.value) || 0;
-            const e = Math.max(s + 0.5, parseFloat(extRangeEnd.value) || 5);
-            extStart.value = s;
-            extEnd.value = e;
-            updateExternalCommandsAndEstimate();
-        });
-        extRangeEnd.addEventListener('input', () => {
-            const e = parseFloat(extRangeEnd.value) || 5;
-            const s = Math.min(parseFloat(extRangeStart.value) || 0, Math.max(0, e - 0.5));
-            extStart.value = s;
-            extEnd.value = e;
-            updateExternalCommandsAndEstimate();
-        });
-
-        // Al rilascio dello slider I o F, salta subito il player principale (YouTube/Vimeo) a quel secondo
-        extRangeStart.addEventListener('change', () => {
-            seekExternalPlayer(parseFloat(extRangeStart.value) || 0);
-        });
-        extRangeEnd.addEventListener('change', () => {
-            seekExternalPlayer(parseFloat(extRangeEnd.value) || 0);
-        });
-        extStart.addEventListener('change', () => {
-            seekExternalPlayer(parseFloat(extStart.value) || 0);
-        });
-        extEnd.addEventListener('change', () => {
-            seekExternalPlayer(parseFloat(extEnd.value) || 0);
-        });
-
-        [extStart, extEnd, extWidthSelect, extFpsSelect].forEach(el => {
-            el.addEventListener('input', updateExternalCommandsAndEstimate);
-            el.addEventListener('change', updateExternalCommandsAndEstimate);
-        });
-        extQualitySlider.addEventListener('input', () => {
-            extQualityValue.textContent = extQualitySlider.value + '%';
-            updateExternalCommandsAndEstimate();
-        });
-        extLoopToggle.addEventListener('change', () => {
-            extLoopDesc.textContent = extLoopToggle.checked ? 'Infinito (-loop 0)' : 'Singolo (-loop -1)';
-            updateExternalCommandsAndEstimate();
-        });
-
-        // Selettore formato unico (MP4 / GIF)
-        fmtBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                extExportFormat = btn.dataset.exportFmt;
-                fmtBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+            on(extLoadBtn, 'click', () => {
+                if (activeTab === 'local') return;
+                const url = extUrlInput ? extUrlInput.value.trim() : '';
+                if (!url) {
+                    showToast('Incolla un link valido');
+                    return;
+                }
+                extUrls[activeTab] = url;
+                renderExternalEmbed(activeTab, url);
                 updateExternalCommandsAndEstimate();
             });
-        });
 
-        // Mostra / Nascondi comando
-        toggleCmdDrawerBtn.addEventListener('click', () => {
-            const isHidden = cmdDrawer.classList.toggle('hidden');
-            toggleCmdDrawerBtn.textContent = isHidden ? 'Mostra comando' : 'Nascondi comando';
-        });
+            on(extRangeStart, 'input', () => {
+                const s = parseFloat(extRangeStart.value) || 0;
+                const e = Math.max(s + 0.5, parseFloat(extRangeEnd.value) || 5);
+                if (extStart) extStart.value = s;
+                if (extEnd) extEnd.value = e;
+                updateExternalCommandsAndEstimate();
+            });
+            on(extRangeEnd, 'input', () => {
+                const e = parseFloat(extRangeEnd.value) || 5;
+                const s = Math.min(parseFloat(extRangeStart.value) || 0, Math.max(0, e - 0.5));
+                if (extStart) extStart.value = s;
+                if (extEnd) extEnd.value = e;
+                updateExternalCommandsAndEstimate();
+            });
 
-        // Pulsante unico di copia (compatibile anche con iFrame via execCommand)
-        extSingleCopyBtn.addEventListener('click', () => {
-            const text = extExportFormat === 'mp4' ? extLastMp4Cmd : extLastGifCmd;
-            if (!text) return;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                extSingleCopyBtn.textContent = 'Copiato!';
-                showToast(`Comando ${extExportFormat.toUpperCase()} copiato negli appunti`);
-                setTimeout(() => {
-                    extSingleCopyBtn.textContent = extExportFormat === 'mp4' ? 'Copia comando MP4' : 'Copia comando GIF';
-                }, 1600);
-            } catch (err) {
-                showToast('Impossibile copiare');
-            }
-            document.body.removeChild(ta);
-        });
+            // Al rilascio dello slider I o F, salta subito il player principale (YouTube/Vimeo) a quel secondo
+            on(extRangeStart, 'change', () => seekExternalPlayer(parseFloat(extRangeStart.value) || 0));
+            on(extRangeEnd, 'change', () => seekExternalPlayer(parseFloat(extRangeEnd.value) || 0));
+            on(extStart, 'change', () => seekExternalPlayer(parseFloat(extStart.value) || 0));
+            on(extEnd, 'change', () => seekExternalPlayer(parseFloat(extEnd.value) || 0));
 
-        // Inizializza stato esterno al caricamento
-        extStartIconSlot.innerHTML = PLATFORM_ICONS.youtube;
-        extEndIconSlot.innerHTML = PLATFORM_ICONS.youtube;
-        updateExternalCommandsAndEstimate();
+            [extStart, extEnd, extWidthSelect, extFpsSelect].forEach(el => {
+                on(el, 'input', updateExternalCommandsAndEstimate);
+                on(el, 'change', updateExternalCommandsAndEstimate);
+            });
+            on(extQualitySlider, 'input', () => {
+                if (extQualityValue) extQualityValue.textContent = extQualitySlider.value + '%';
+                updateExternalCommandsAndEstimate();
+            });
+            on(extLoopToggle, 'change', () => {
+                if (extLoopDesc) extLoopDesc.textContent = extLoopToggle.checked ? 'Infinito (-loop 0)' : 'Singolo (-loop -1)';
+                updateExternalCommandsAndEstimate();
+            });
+
+            // Selettore formato unico (MP4 / GIF)
+            fmtBtns.forEach(btn => {
+                on(btn, 'click', () => {
+                    extExportFormat = btn.dataset.exportFmt;
+                    fmtBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    updateExternalCommandsAndEstimate();
+                });
+            });
+
+            // Mostra / Nascondi comando
+            on(toggleCmdDrawerBtn, 'click', () => {
+                if (!cmdDrawer || !toggleCmdDrawerBtn) return;
+                const isHidden = cmdDrawer.classList.toggle('hidden');
+                toggleCmdDrawerBtn.textContent = isHidden ? 'Mostra comando' : 'Nascondi comando';
+            });
+
+            // Pulsante unico di copia (compatibile anche con iFrame via execCommand)
+            on(extSingleCopyBtn, 'click', () => {
+                const text = extExportFormat === 'mp4' ? extLastMp4Cmd : extLastGifCmd;
+                if (!text) return;
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    extSingleCopyBtn.textContent = 'Copiato!';
+                    showToast(`Comando ${extExportFormat.toUpperCase()} copiato negli appunti`);
+                    setTimeout(() => {
+                        extSingleCopyBtn.textContent = extExportFormat === 'mp4' ? 'Copia comando MP4' : 'Copia comando GIF';
+                    }, 1600);
+                } catch (err) {
+                    showToast('Impossibile copiare');
+                }
+                document.body.removeChild(ta);
+            });
+
+            // Inizializza stato esterno al caricamento
+            if (extStartIconSlot) extStartIconSlot.innerHTML = PLATFORM_ICONS.youtube;
+            if (extEndIconSlot) extEndIconSlot.innerHTML = PLATFORM_ICONS.youtube;
+            updateExternalCommandsAndEstimate();
+        })();
     </script>
 </body>
 </html>
