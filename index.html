@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VinzGIF 2.4</title>
+    <title>VinzGIF 2.5</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="shortcut icon" href="./favicon.svg">
     <link rel="apple-touch-icon" href="./favicon.svg">
-    <meta name="theme-color" content="#03070D">
+    <meta name="theme-color" content="#0B0D12">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="VinzGIF">
 
@@ -23,10 +23,10 @@
             theme: {
                 extend: {
                     colors: {
-                        ink: '#03070D',
-                        surface: '#060D17',
-                        cream: '#FFF9E2',
-                        muted: '#a3b0be',
+                        ink: '#0B0D12',
+                        surface: '#11151E',
+                        cream: '#F5F0E8',
+                        muted: '#9CA3AF',
                         accent: '#E2610A',
                         'accent-hover': '#f2711c',
                     },
@@ -47,13 +47,13 @@
 
     <style>
         :root {
-            --ink: #03070D;
-            --surface: #060D17;
-            --cream: #FFF9E2;
-            --muted: #a3b0be;
+            --ink: #0B0D12;
+            --surface: #11151E;
+            --cream: #F5F0E8;
+            --muted: #9CA3AF;
             --accent: #E2610A;
             --accent-hover: #f2711c;
-            --rule: rgba(255, 249, 226, 0.16);
+            --rule: rgba(245, 240, 232, 0.14);
         }
 
         html, body {
@@ -81,7 +81,7 @@
             appearance: none;
             width: 100%;
             height: 2px;
-            background: rgba(255, 249, 226, 0.22);
+            background: rgba(245, 240, 232, 0.22);
             outline: none;
             cursor: pointer;
         }
@@ -115,7 +115,7 @@
             position: relative;
             width: 100%;
             height: 3px;
-            background: rgba(255, 249, 226, 0.18);
+            background: rgba(245, 240, 232, 0.18);
         }
         .dual-range-fill {
             position: absolute;
@@ -145,7 +145,7 @@
             border: 1px solid var(--cream);
             border-radius: 0;
             cursor: ew-resize;
-            box-shadow: 0 0 0 2px rgba(3, 7, 13, 0.85);
+            box-shadow: 0 0 0 2px rgba(11, 13, 18, 0.85);
         }
         .dual-range-input::-moz-range-thumb {
             pointer-events: auto;
@@ -155,7 +155,7 @@
             border: 1px solid var(--cream);
             border-radius: 0;
             cursor: ew-resize;
-            box-shadow: 0 0 0 2px rgba(3, 7, 13, 0.85);
+            box-shadow: 0 0 0 2px rgba(11, 13, 18, 0.85);
         }
 
         /* Scheda attiva */
@@ -172,7 +172,7 @@
         /* Evidenziazione Drag & Drop */
         .dropzone-active {
             border-color: var(--accent) !important;
-            background-color: rgba(226, 97, 10, 0.08) !important;
+            background-color: rgba(226, 97, 10, 0.1) !important;
         }
 
         .tabular-nums {
@@ -216,7 +216,7 @@
                 <span id="brandLogoFallback" class="hidden font-serif text-3xl sm:text-4xl tracking-tight leading-none select-none">
                     <span class="not-italic text-cream">VINZ</span><span class="italic text-accent">GIF</span>
                 </span>
-                <span class="text-[10px] uppercase tracking-[0.22em] text-muted rule-all px-2 py-0.5 leading-none shrink-0">v2.4</span>
+                <span class="text-[10px] uppercase tracking-[0.22em] text-muted rule-all px-2 py-0.5 leading-none shrink-0">v2.5</span>
             </div>
             <p class="hidden sm:block text-[10px] uppercase tracking-[0.24em] text-muted">
                 Video Clip &amp; GIF Studio
@@ -230,7 +230,6 @@
         <!-- NAVIGAZIONE A 4 SCHEDE -->
         <nav class="grid grid-cols-2 lg:grid-cols-4 rule-all bg-ink mb-6" aria-label="Sorgenti video">
             <button type="button" data-tab="local" class="tab-btn active flex items-center gap-3 px-4 py-4 text-left rule-b lg:border-b-0 rule-r">
-                <!-- Icona outline crema -->
                 <svg class="w-5 h-5 shrink-0 text-cream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
                     <rect x="3" y="4" width="18" height="16"/>
                     <polygon points="10,9 16,12 10,15"/>
@@ -296,7 +295,7 @@
                         </p>
                     </div>
 
-                    <!-- Workspace video locale (nascosto finché non viene caricato un file) -->
+                    <!-- Workspace video locale -->
                     <div id="localVideoWorkspace" class="hidden space-y-6">
                         <div class="flex flex-wrap items-center justify-between gap-2 rule-b pb-3">
                             <div class="min-w-0">
@@ -456,9 +455,7 @@
                         <select id="localWidthSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-xs text-cream outline-none focus:border-accent">
                             <option value="320">320 px (Leggera / Chat)</option>
                             <option value="480" selected>480 px (Consigliata / Bilanciata)</option>
-                            <option value="640">640 px (Alta definizione)</option>
                             <option value="720">720 px (HD / Pesante)</option>
-                            <option value="0">Originale</option>
                         </select>
                     </div>
 
@@ -466,11 +463,9 @@
                     <div class="space-y-2">
                         <label for="localFpsSelect" class="block text-[10px] uppercase tracking-[0.2em] text-muted">Fluidità (FPS)</label>
                         <select id="localFpsSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-xs text-cream outline-none focus:border-accent">
-                            <option value="5">5 FPS (Essenziale)</option>
+                            <option value="8">8 FPS (Essenziale)</option>
                             <option value="10" selected>10 FPS (Standard GIF)</option>
-                            <option value="12">12 FPS (Fluida)</option>
-                            <option value="15">15 FPS (Molto fluida)</option>
-                            <option value="20">20 FPS (Cinema / Pesante)</option>
+                            <option value="15">15 FPS (Fluida)</option>
                             <option value="24">24 FPS (Massima)</option>
                         </select>
                     </div>
@@ -518,11 +513,11 @@
                         class="flex-1 bg-ink rule-all px-4 py-3 text-sm text-cream placeholder:text-muted/60 outline-none focus:border-accent"
                     >
                     <button type="button" id="extLoadBtn" class="bg-accent hover:bg-accent-hover text-cream px-8 py-3 text-[11px] uppercase tracking-[0.22em] font-semibold shrink-0 transition-colors">
-                        Carica
+                        CARICA
                     </button>
                 </div>
                 <p id="extUrlHint" class="text-[11px] text-muted">
-                    Supporta URL standard (watch?v=), brevi (youtu.be/), Shorts ed embed.
+                    Supporta URL standard (watch?v=), brevi (youtu.be/), Shorts ed embed. Le playlist vengono ignorate automaticamente (--no-playlist).
                 </p>
             </div>
 
@@ -535,7 +530,7 @@
                     <div id="extEmbedContainer" class="relative w-full aspect-video bg-ink rule-all overflow-hidden flex items-center justify-center">
                         <div class="text-center p-6">
                             <p class="font-serif text-3xl text-cream">Anteprima video</p>
-                            <p class="text-[10px] uppercase tracking-[0.22em] text-muted mt-2">Incolla un link qui sopra e premi Carica</p>
+                            <p class="text-[10px] uppercase tracking-[0.22em] text-muted mt-2">Incolla un link qui sopra e premi CARICA</p>
                         </div>
                     </div>
 
@@ -594,7 +589,7 @@
                                 <input type="range" id="extEndRange" class="dual-range-input" min="0" max="600" step="0.5" value="10">
                             </div>
                             <p id="extSeekHint" class="text-[10px] text-muted mt-2">
-                                Su YouTube e Vimeo, rilasciando I o F il player salta direttamente a quel secondo.
+                                Rilasciando I o F, il player YouTube si riposiziona direttamente a quel secondo.
                             </p>
                         </div>
                     </div>
@@ -649,9 +644,7 @@
                         <select id="extWidthSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-xs text-cream outline-none focus:border-accent">
                             <option value="320">320 px (Leggera)</option>
                             <option value="480" selected>480 px (Consigliata)</option>
-                            <option value="640">640 px (Alta)</option>
                             <option value="720">720 px (HD)</option>
-                            <option value="0">Originale</option>
                         </select>
                     </div>
 
@@ -659,17 +652,21 @@
                     <div class="space-y-2">
                         <label for="extFpsSelect" class="block text-[10px] uppercase tracking-[0.2em] text-muted">Fluidità (FPS)</label>
                         <select id="extFpsSelect" class="w-full bg-ink rule-all px-3 py-2.5 text-xs text-cream outline-none focus:border-accent">
-                            <option value="5">5 FPS</option>
+                            <option value="8">8 FPS</option>
                             <option value="10" selected>10 FPS (Standard GIF)</option>
-                            <option value="12">12 FPS</option>
                             <option value="15">15 FPS</option>
-                            <option value="20">20 FPS</option>
                             <option value="24">24 FPS</option>
                         </select>
                     </div>
 
+                    <!-- Peso indicativo stimato (GIF) -->
+                    <div class="bg-ink rule-all p-4">
+                        <div class="text-[10px] uppercase tracking-[0.2em] text-muted">Peso indicativo stimato (GIF)</div>
+                        <div id="extEstimatedSize" class="font-serif text-4xl text-cream tabular-nums mt-1">~0 KB</div>
+                    </div>
+
                     <!-- Esportazione Semplificata a Pulsante Singolo -->
-                    <div class="pt-2 space-y-3">
+                    <div class="pt-1 space-y-3">
                         <button type="button" id="extSingleCopyBtn" class="w-full bg-accent hover:bg-accent-hover text-cream text-[12px] uppercase tracking-[0.22em] font-semibold py-4 transition-colors">
                             Copia comando MP4
                         </button>
@@ -678,14 +675,10 @@
                             Salva direttamente in <code class="text-cream">~/Downloads</code> &mdash; incolla nel Terminale, non nel browser (richiede <code class="text-cream">yt-dlp</code> e <code class="text-cream">ffmpeg</code>).
                         </p>
 
-                        <div class="text-center pt-1">
-                            <button type="button" id="toggleCmdDrawerBtn" class="text-[10px] uppercase tracking-[0.2em] text-muted hover:text-cream underline underline-offset-4 transition-colors">
-                                Mostra comando
-                            </button>
-                        </div>
-
-                        <div id="cmdDrawer" class="hidden bg-ink rule-all p-3">
-                            <pre id="extActiveCmd" class="text-[11px] text-cream/90 font-mono whitespace-pre-wrap break-all leading-relaxed"></pre>
+                        <!-- Box comando visibile per ispezione o copia manuale -->
+                        <div class="bg-ink rule-all p-3">
+                            <div class="text-[9px] uppercase tracking-[0.2em] text-muted mb-1.5">Comando generato</div>
+                            <pre id="extActiveCmd" class="text-[11px] text-cream/90 font-mono whitespace-pre-wrap break-all leading-relaxed select-all"></pre>
                         </div>
                     </div>
                 </aside>
@@ -696,7 +689,7 @@
     <!-- FOOTER EDITORIALE -->
     <footer class="w-full rule-t bg-ink mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-muted">
-            <span>VINZGIF &middot; v2.4</span>
+            <span>VINZGIF &middot; v2.5</span>
             <span>Client-side &amp; CLI</span>
         </div>
     </footer>
@@ -798,7 +791,7 @@
                     label: 'Incolla il link YouTube',
                     placeholder: 'https://www.youtube.com/watch?v=...',
                     hint: 'Supporta URL standard (watch?v=), brevi (youtu.be/), Shorts ed embed. Le playlist vengono ignorate automaticamente (--no-playlist).',
-                    seekHint: 'Rilasciando I o F, il player YouTube salta direttamente a quel secondo.'
+                    seekHint: 'Rilasciando I o F, il player YouTube si riposiziona direttamente a quel secondo.'
                 },
                 vimeo: {
                     label: 'Incolla il link Vimeo',
@@ -809,7 +802,7 @@
                 pinterest: {
                     label: 'Incolla il link Pinterest',
                     placeholder: 'https://it.pinterest.com/pin/123456789/',
-                    hint: 'Supporta link pin con ID numerico su qualsiasi dominio regionale (it.pinterest.com, www.pinterest.com, ecc.).',
+                    hint: 'Supporta link pin con ID numerico su qualsiasi dominio regionale (it.pinterest.com, www.pinterest.com, fr.pinterest.com, ecc.).',
                     seekHint: 'L’embed Pinterest non permette il controllo remoto dei secondi; il taglio si applica al comando CLI.'
                 }
             };
@@ -880,7 +873,6 @@
                 return ALLOWED_EXTS.some((ext) => name.endsWith(ext));
             }
 
-            // Blocca apertura file nel browser su tutta la finestra
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((evtName) => {
                 window.addEventListener(evtName, (e) => {
                     e.preventDefault();
@@ -947,7 +939,6 @@
                 showToast('Video caricato');
             }
 
-            // Cattura frame su canvas nascosto per le due miniature I e F
             let thumbVideo = null;
             function captureThumbToCanvas(canvas, timeSec) {
                 if (!canvas || !localVideoUrl || !isFinite(timeSec)) return;
@@ -1077,8 +1068,7 @@
                 const dur = Math.max(0, end - start);
                 const fps = parseInt(localFpsSelect ? localFpsSelect.value : 10, 10) || 10;
                 const q = parseInt(localQualityRange ? localQualityRange.value : 70, 10) || 70;
-                const wRaw = parseInt(localWidthSelect ? localWidthSelect.value : 480, 10) || 480;
-                const w = wRaw === 0 ? ((localVideoPlayer && localVideoPlayer.videoWidth) || 640) : wRaw;
+                const w = parseInt(localWidthSelect ? localWidthSelect.value : 480, 10) || 480;
                 const h = (localVideoPlayer && localVideoPlayer.videoWidth)
                     ? Math.round((localVideoPlayer.videoHeight / localVideoPlayer.videoWidth) * w)
                     : Math.round(w * 9 / 16);
@@ -1220,7 +1210,7 @@
                             srcVideo.onerror = rej;
                         });
 
-                        const outW = widthVal === 0 ? srcVideo.videoWidth : Math.min(widthVal, srcVideo.videoWidth);
+                        const outW = Math.min(widthVal, srcVideo.videoWidth);
                         const outH = Math.max(1, Math.round((srcVideo.videoHeight / srcVideo.videoWidth) * outW));
                         const canvas = document.createElement('canvas');
                         canvas.width = outW;
@@ -1239,7 +1229,6 @@
                         const delay = Math.round(1000 / fps);
                         const totalFrames = Math.max(1, Math.floor(dur * fps));
 
-                        // Frame di cover: modalità Pre-roll
                         if (coverDataUrl && coverModeSelect && coverModeSelect.value === 'preroll') {
                             const coverImg = new Image();
                             coverImg.src = coverDataUrl;
@@ -1249,7 +1238,6 @@
                             gif.addFrame(ctx, { copy: true, delay: preMs });
                         }
 
-                        // Calcolo ordine fotogrammi (standard o riordino circolare)
                         const times = [];
                         for (let i = 0; i < totalFrames; i++) {
                             times.push(start + (i / fps));
@@ -1327,11 +1315,10 @@
             const extWidthSelect = $('extWidthSelect');
             const extFpsSelect = $('extFpsSelect');
             const extLoopToggle = $('extLoopToggle');
+            const extEstimatedSize = $('extEstimatedSize');
             const extFmtMp4Btn = $('extFmtMp4Btn');
             const extFmtGifBtn = $('extFmtGifBtn');
             const extSingleCopyBtn = $('extSingleCopyBtn');
-            const toggleCmdDrawerBtn = $('toggleCmdDrawerBtn');
-            const cmdDrawer = $('cmdDrawer');
             const extActiveCmd = $('extActiveCmd');
 
             function parseYouTubeId(url) {
@@ -1349,23 +1336,19 @@
                 return m ? m[1] : null;
             }
 
+            // FIX v2.5: Aggiorna direttamente src con start=SECONDI per YouTube (affidabile anche senza play)
             function seekExternalPlayer(targetSec) {
                 if (!extEmbedContainer) return;
                 const iframe = extEmbedContainer.querySelector('iframe');
-                if (!iframe || !iframe.contentWindow) return;
+                if (!iframe) return;
                 const target = Math.max(0, Math.floor(Number(targetSec) || 0));
 
                 if (activeTab === 'youtube') {
-                    try {
-                        iframe.contentWindow.postMessage(JSON.stringify({
-                            event: 'command',
-                            func: 'seekTo',
-                            args: [target, true]
-                        }), '*');
-                    } catch (e) {
-                        /* silent fallback */
+                    const id = parseYouTubeId(extUrls.youtube);
+                    if (id) {
+                        iframe.src = `https://www.youtube.com/embed/${id}?start=${target}&rel=0&modestbranding=1&autoplay=0`;
                     }
-                } else if (activeTab === 'vimeo') {
+                } else if (activeTab === 'vimeo' && iframe.contentWindow) {
                     try {
                         iframe.contentWindow.postMessage(JSON.stringify({
                             method: 'setCurrentTime',
@@ -1395,7 +1378,7 @@
                         showToast('URL YouTube non riconosciuto');
                         return;
                     }
-                    extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}?enablejsapi=1&start=${start}&rel=0" title="Anteprima YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                    extEmbedContainer.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}?start=${start}&rel=0&modestbranding=1&autoplay=0" title="Anteprima YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
                 } else if (platform === 'vimeo') {
                     const id = parseVimeoId(url);
                     if (!id) {
@@ -1440,6 +1423,26 @@
                 });
             }
 
+            function updateExtEstimatedSize() {
+                if (!extEstimatedSize) return;
+                const start = parseFloat(extStartRange ? extStartRange.value : 0) || 0;
+                const end = parseFloat(extEndRange ? extEndRange.value : 10) || 10;
+                const dur = Math.max(0, end - start);
+                const fps = parseInt(extFpsSelect ? extFpsSelect.value : 10, 10) || 10;
+                const q = parseInt(extQualityRange ? extQualityRange.value : 70, 10) || 70;
+                const w = parseInt(extWidthSelect ? extWidthSelect.value : 480, 10) || 480;
+                const h = Math.round(w * 9 / 16);
+
+                if (dur <= 0) {
+                    extEstimatedSize.textContent = '~0 KB';
+                    return;
+                }
+                const frames = dur * fps;
+                const bytesPerFrame = w * h * (0.09 + (q / 100) * 0.22);
+                const kb = Math.round((frames * bytesPerFrame) / 1024);
+                extEstimatedSize.textContent = kb >= 1024 ? `~${(kb / 1024).toFixed(1)} MB` : `~${kb} KB`;
+            }
+
             function syncExternalTrimUI() {
                 const start = parseFloat(extStartRange ? extStartRange.value : 0) || 0;
                 const end = parseFloat(extEndRange ? extEndRange.value : 10) || 10;
@@ -1456,6 +1459,7 @@
                     extRangeFill.style.left = `${(start / max) * 100}%`;
                     extRangeFill.style.width = `${Math.max(0, ((end - start) / max) * 100)}%`;
                 }
+                updateExtEstimatedSize();
                 updateExternalCommands();
             }
 
@@ -1525,11 +1529,18 @@
             if (extQualityRange) {
                 extQualityRange.addEventListener('input', () => {
                     if (extQualityLabel) extQualityLabel.textContent = `${extQualityRange.value}%`;
+                    updateExtEstimatedSize();
                     updateExternalCommands();
                 });
             }
-            if (extWidthSelect) extWidthSelect.addEventListener('change', updateExternalCommands);
-            if (extFpsSelect) extFpsSelect.addEventListener('change', updateExternalCommands);
+            if (extWidthSelect) extWidthSelect.addEventListener('change', () => {
+                updateExtEstimatedSize();
+                updateExternalCommands();
+            });
+            if (extFpsSelect) extFpsSelect.addEventListener('change', () => {
+                updateExtEstimatedSize();
+                updateExternalCommands();
+            });
             if (extLoopToggle) extLoopToggle.addEventListener('change', updateExternalCommands);
 
             function updateExternalCommands() {
@@ -1537,10 +1548,9 @@
                 const url = extUrls[platform] || (extUrlInput ? extUrlInput.value.trim() : '') || 'https://...';
                 const startTc = formatHHMMSS(parseFloat(extStartRange ? extStartRange.value : 0) || 0);
                 const endTc = formatHHMMSS(parseFloat(extEndRange ? extEndRange.value : 10) || 10);
-                const w = parseInt(extWidthSelect ? extWidthSelect.value : 480, 10) || 0;
+                const w = parseInt(extWidthSelect ? extWidthSelect.value : 480, 10) || 480;
                 const fps = parseInt(extFpsSelect ? extFpsSelect.value : 10, 10) || 10;
                 const q = parseInt(extQualityRange ? extQualityRange.value : 70, 10) || 70;
-                const scaleFilter = w ? `,scale=${w}:-1:flags=lanczos` : '';
                 const maxColors = Math.max(32, Math.min(256, Math.round(32 + (q / 100) * 224)));
                 const loopFlag = (extLoopToggle && extLoopToggle.checked) ? 0 : -1;
                 const noPlaylistFlag = platform === 'youtube' ? '--no-playlist ' : '';
@@ -1551,7 +1561,7 @@
                 const tempMp4 = `~/Downloads/temp_vinzgif_${ts}.mp4`;
 
                 extLastMp4Cmd = `yt-dlp ${noPlaylistFlag}--download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "${mp4Out}" "${url}"`;
-                extLastGifCmd = `yt-dlp ${noPlaylistFlag}--download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "${tempMp4}" "${url}" && ffmpeg -y -i "${tempMp4}" -vf "fps=${fps}${scaleFilter},split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} "${gifOut}" && rm "${tempMp4}"`;
+                extLastGifCmd = `yt-dlp ${noPlaylistFlag}--download-sections "*${startTc}-${endTc}" --force-keyframes-at-cuts -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b" -o "${tempMp4}" "${url}" && ffmpeg -y -i "${tempMp4}" -vf "fps=${fps},scale=${w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=${maxColors}[p];[s1][p]paletteuse=dither=bayer" -loop ${loopFlag} "${gifOut}" && rm "${tempMp4}"`;
 
                 if (extActiveCmd) extActiveCmd.textContent = extExportFormat === 'mp4' ? extLastMp4Cmd : extLastGifCmd;
                 if (extSingleCopyBtn) extSingleCopyBtn.textContent = extExportFormat === 'mp4' ? 'Copia comando MP4' : 'Copia comando GIF';
@@ -1568,13 +1578,6 @@
                             extSingleCopyBtn.textContent = prev;
                         }, 1600);
                     }
-                });
-            }
-
-            if (toggleCmdDrawerBtn && cmdDrawer) {
-                toggleCmdDrawerBtn.addEventListener('click', () => {
-                    const isHidden = cmdDrawer.classList.toggle('hidden');
-                    toggleCmdDrawerBtn.textContent = isHidden ? 'Mostra comando' : 'Nascondi comando';
                 });
             }
 
