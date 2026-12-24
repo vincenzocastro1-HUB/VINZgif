@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VinzGIF 2.1</title>
+    <title>VinzGIF 2.2</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="shortcut icon" href="./favicon.svg">
+    <link rel="apple-touch-icon" href="./favicon.svg">
+    <meta name="theme-color" content="#03070D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VinzGIF">
 
     <!-- Google Fonts: Instrument Serif (primario) & Titillium Web (secondario) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -260,7 +265,7 @@
                         <span class="not-italic text-cream">VINZ</span><span class="italic text-accent">GIF</span>
                     </span>
                 </div>
-                <span class="text-[10px] uppercase tracking-[0.22em] text-muted rule-all px-2 py-0.5 leading-none">v2.1</span>
+                <span class="text-[10px] uppercase tracking-[0.22em] text-muted rule-all px-2 py-0.5 leading-none">v2.2</span>
             </div>
 
             <div class="hidden sm:flex items-center gap-4 text-[10px] uppercase tracking-[0.22em] text-muted">
@@ -777,7 +782,7 @@
     <!-- Footer Editoriale Minimale -->
     <footer class="w-full rule-t bg-ink mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-muted">
-            <span>VINZGIF &middot; v2.1</span>
+            <span>VINZGIF &middot; v2.2</span>
             <span>Client-side &amp; CLI</span>
         </div>
     </footer>
@@ -995,15 +1000,25 @@
             on(dropZone, 'click', () => { if (fileInput) fileInput.click(); });
             on(changeFileBtn, 'click', () => { if (fileInput) fileInput.click(); });
 
+            // Previene l'apertura del video in una nuova scheda quando si trascina sulla pagina
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+                on(window, evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+
             ['dragenter', 'dragover'].forEach(evt => {
                 on(dropZone, evt, (e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     if (dropZone) dropZone.classList.add('drop-active');
                 });
             });
             ['dragleave', 'drop'].forEach(evt => {
                 on(dropZone, evt, (e) => {
                     e.preventDefault();
+                    e.stopPropagation();
                     if (dropZone) dropZone.classList.remove('drop-active');
                 });
             });
@@ -1016,9 +1031,15 @@
                 if (file) loadVideoFile(file);
             });
 
+            function isSupportedVideoFile(file) {
+                if (!file) return false;
+                if (file.type && file.type.startsWith('video/')) return true;
+                return /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(file.name || '');
+            }
+
             function loadVideoFile(file) {
-                if (!file.type.startsWith('video/')) {
-                    showToast('Seleziona un file video valido');
+                if (!isSupportedVideoFile(file)) {
+                    showToast('Seleziona un file video valido (.mp4, .mov, .webm, .m4v, .avi, .mkv)');
                     return;
                 }
                 if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
